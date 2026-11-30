@@ -83,6 +83,9 @@
       <button onclick="switchView('tools')" id="tab-tools" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
         <span>🧰</span> Services & Tools
       </button>
+      <button onclick="switchView('prod')" id="tab-prod" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>🚀</span> 0 to Production
+      </button>
       <button onclick="switchView('guide')" id="tab-guide" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
         <span>📖</span> Build Guide
       </button>
@@ -753,6 +756,98 @@ volumes:
     </section>
   </div>
 
+  <!-- ========================================== -->
+  <!-- VIEW 5: 0 TO PRODUCTION SETUP GUIDE        -->
+  <!-- ========================================== -->
+  <div id="view-prod" class="space-y-6 hidden">
+    <!-- Banner -->
+    <section class="rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50/80 via-indigo-50/50 to-white p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-violet-700">
+        <span>🚀</span> Zero-to-Production Blueprint (Local System ➔ Live Server)
+      </div>
+      <h2 class="mt-2 text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">Apne System Me 0 Se Production Tak Project Kaise Banayein</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 max-w-3xl">
+        Ye complete practical guide aapko batayega ki aap <strong>apne khud ke laptop/PC (Windows/Mac/Linux)</strong> par Step 0 se MyMail project kaise create karein, kaise local me test karein, aur fir kaise usko <strong>Live Production Server (HTTPS + Custom Domain)</strong> par deploy karein — full code aur explanation ke saath!
+      </p>
+    </section>
+
+    <!-- Animated Deployment Pipeline SVG -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">End-to-End Build & Deployment Pipeline</span>
+        <span class="text-xs font-bold text-violet-600">Click any Phase below to view code & steps</span>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 overflow-x-auto">
+        <svg viewBox="0 0 920 130" class="w-full min-w-[760px] max-h-36 select-none">
+          <!-- Phase 1 -->
+          <rect x="15" y="20" width="185" height="90" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+          <text x="107" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">Phase 1: Local Setup</text>
+          <text x="107" y="68" text-anchor="middle" font-size="10" fill="#475569">Folder + Docker + .env</text>
+          <text x="107" y="88" text-anchor="middle" font-size="9" font-family="monospace" fill="#2563eb">Windows / Mac / Linux</text>
+
+          <path d="M200 65 H250" class="wire-base wire-active" stroke="#3b82f6"/>
+          <circle r="4" fill="#3b82f6"><animateMotion dur="1.2s" repeatCount="indefinite" path="M200 65 H250"/></circle>
+
+          <!-- Phase 2 -->
+          <rect x="250" y="20" width="185" height="90" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+          <text x="342" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#3730a3">Phase 2: Code & Config</text>
+          <text x="342" y="68" text-anchor="middle" font-size="10" fill="#475569">Compose + Roundcube PHP</text>
+          <text x="342" y="88" text-anchor="middle" font-size="9" font-family="monospace" fill="#4f46e5">localhost:8080</text>
+
+          <path d="M435 65 H485" class="wire-base wire-active" stroke="#6366f1"/>
+          <circle r="4" fill="#6366f1"><animateMotion dur="1.2s" repeatCount="indefinite" path="M435 65 H485"/></circle>
+
+          <!-- Phase 3 -->
+          <rect x="485" y="20" width="185" height="90" rx="12" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+          <text x="577" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#6b21a8">Phase 3: Branding & Test</text>
+          <text x="577" y="68" text-anchor="middle" font-size="10" fill="#475569">Custom Logo + Email Test</text>
+          <text x="577" y="88" text-anchor="middle" font-size="9" font-family="monospace" fill="#7e22ce">IMAP + SMTP Check</text>
+
+          <path d="M670 65 H720" class="wire-base wire-active" stroke="#10b981"/>
+          <circle r="4" fill="#10b981"><animateMotion dur="1.2s" repeatCount="indefinite" path="M670 65 H720"/></circle>
+
+          <!-- Phase 4 -->
+          <rect x="720" y="20" width="185" height="90" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2.5"/>
+          <text x="812" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">Phase 4: Live Production</text>
+          <text x="812" y="68" text-anchor="middle" font-size="10" fill="#047857">VPS + DNS + Nginx SSL</text>
+          <text x="812" y="88" text-anchor="middle" font-size="9" font-family="monospace" fill="#059669">https://mail.domain.com</text>
+        </svg>
+      </div>
+
+      <!-- Phase Selector Buttons -->
+      <div class="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <button onclick="showProdPhase(1)" id="prod-btn-1" class="prod-nav-btn rounded-xl border-2 border-violet-600 bg-violet-50 p-3.5 text-left transition shadow-sm">
+          <div class="text-[10px] font-extrabold uppercase text-violet-700">Phase 01 • Scratch</div>
+          <div class="mt-1 text-xs sm:text-sm font-extrabold text-slate-900">Local System & Folder Setup</div>
+          <div class="text-[10px] text-slate-500">Prerequisites & Project Tree</div>
+        </button>
+
+        <button onclick="showProdPhase(2)" id="prod-btn-2" class="prod-nav-btn rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold uppercase text-slate-400">Phase 02 • Full Code</div>
+          <div class="mt-1 text-xs sm:text-sm font-extrabold text-slate-900">Compose, .env & Config Code</div>
+          <div class="text-[10px] text-slate-500">Line-by-Line Explanation</div>
+        </button>
+
+        <button onclick="showProdPhase(3)" id="prod-btn-3" class="prod-nav-btn rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold uppercase text-slate-400">Phase 03 • Run & Test</div>
+          <div class="mt-1 text-xs sm:text-sm font-extrabold text-slate-900">Local Launch, Users & Branding</div>
+          <div class="text-[10px] text-slate-500">Test Mail Send / Receive</div>
+        </button>
+
+        <button onclick="showProdPhase(4)" id="prod-btn-4" class="prod-nav-btn rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold uppercase text-slate-400">Phase 04 • Go Live</div>
+          <div class="mt-1 text-xs sm:text-sm font-extrabold text-slate-900">Production VPS, DNS & SSL</div>
+          <div class="text-[10px] text-slate-500">Nginx, Certbot & Deliverability</div>
+        </button>
+      </div>
+
+      <!-- Dynamic Phase Content -->
+      <div id="prod-phase-box" class="mt-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </div>
+
   <!-- Footer Info -->
   <footer class="border-t border-slate-200 pt-5 pb-8 text-center text-xs text-slate-400">
     <p>MyMail Architecture Lab & Guide • Interactive Vector SVG Animations • Pure Vanilla JS & Tailwind CSS</p>
@@ -1067,7 +1162,7 @@ function pauseResumeFlow() {
 
 // --- Navigation Tabs Switcher ---
 function switchView(view) {
-  ["sim", "tools", "guide", "docker"].forEach(v => {
+  ["sim", "tools", "prod", "guide", "docker"].forEach(v => {
     const tabBtn = $("tab-" + v);
     const viewContainer = $("view-" + v);
     if (tabBtn && viewContainer) {
@@ -1842,11 +1937,335 @@ function showTool(key) {
   `;
 }
 
+// --- 0 to Production Setup Guide Data ---
+const prodPhases = {
+  1: {
+    badge: "PHASE 01 • LOCAL SYSTEM (STEP 0)",
+    title: "Apne System Par Project Structure & Tools Ready Karna",
+    summary: "Sabse pehle apne Windows, Mac ya Linux system par Docker Desktop install karein aur project ke liye ek clean folder structure banayein.",
+    cards: [
+      {
+        title: "1. Required Software (Prerequisites)",
+        color: "blue",
+        items: [
+          "<strong>Docker Desktop:</strong> Mailserver (Postfix+Dovecot), MariaDB aur Roundcube ko ek click me chalane ke liye (<a href='https://www.docker.com/products/docker-desktop/' target='_blank' class='underline text-blue-600 font-bold'>Download Docker</a>).",
+          "<strong>VS Code / Terminal:</strong> Files edit karne aur commands run karne ke liye (PowerShell / Bash).",
+          "<strong>Minimum RAM:</strong> 2 GB free RAM aur 5 GB disk space."
+        ]
+      },
+      {
+        title: "2. Project Folder Structure",
+        color: "violet",
+        items: [
+          "Apne Desktop ya Projects folder me <code>mymail-project</code> naam ka folder banayein.",
+          "Iske andar <code>config/</code> (Roundcube & Mailserver settings ke liye) aur <code>nginx/</code> (Production SSL proxy ke liye) folders banayein.",
+          "Ye structure local aur production dono jagah same rahega!"
+        ]
+      }
+    ],
+    codeTitle: "Terminal Commands (Windows PowerShell / Mac / Linux)",
+    code: `# 1. Project folder aur subfolders banayein
+mkdir mymail-project
+cd mymail-project
+mkdir -p config/roundcube config/mailserver nginx
+
+# 2. Empty files create karein (Linux/Mac) ya VS Code me banayein:
+# mymail-project/
+# ├── .env
+# ├── docker-compose.yml
+# ├── config/
+# │   └── roundcube/
+# │       └── custom.inc.php
+# └── nginx/
+#     └── mymail.conf
+
+# 3. Verify karein ki Docker chal raha hai:
+docker --version
+docker compose version`,
+    explain: "Is folder structure me <strong>.env</strong> aapke passwords aur domain ko safe rakhta hai, <strong>docker-compose.yml</strong> sabhi 3 services (MariaDB, Mailserver, Roundcube) ko aapas me connect karta hai, aur <strong>config/roundcube/custom.inc.php</strong> aapki custom branding apply karta hai."
+  },
+  2: {
+    badge: "PHASE 02 • FULL PROJECT CODE",
+    title: "Complete Code: .env, docker-compose.yml & Roundcube Config",
+    summary: "Ye 3 files aapke poore MyMail project ka core hain. Inhe copy karke apne folder me save karein — har line ka matlab niche samjhaya gaya hai.",
+    cards: [
+      {
+        title: "File 1: .env (Environment Variables)",
+        color: "emerald",
+        items: [
+          "<code>MAIL_DOMAIN=mymail.local</code> — Local testing ke liye dummy domain (Production me apna real domain dalein).",
+          "<code>MYSQL_ROOT_PASSWORD</code> & <code>MYSQL_PASSWORD</code> — MariaDB database security ke liye.",
+          "<code>ROUNDCUBE_DES_KEY</code> — 24-character random key jo user cookies encrypt karti hai."
+        ]
+      },
+      {
+        title: "File 2: docker-compose.yml (Architecture)",
+        color: "indigo",
+        items: [
+          "<strong>db (MariaDB):</strong> Roundcube ke users, sessions aur contacts store karega.",
+          "<strong>mailserver (Postfix + Dovecot):</strong> Port 25/587 (SMTP) aur 143/993 (IMAP) handle karega.",
+          "<strong>webmail (Roundcube):</strong> Port 8080 par browser UI chalayega aur <code>db</code> + <code>mailserver</code> se connect hoga."
+        ]
+      }
+    ],
+    codeTitle: "1) .env   2) docker-compose.yml   3) config/roundcube/custom.inc.php",
+    code: `# ====== FILE 1: .env ======
+MAIL_DOMAIN=mymail.local
+MYSQL_ROOT_PASSWORD=RootSecretPass123!
+MYSQL_DATABASE=roundcube
+MYSQL_USER=rcuser
+MYSQL_PASSWORD=RcSecretPass123!
+ROUNDCUBE_DES_KEY=MyMailSecretKey24Chars!!
+
+# ====== FILE 2: docker-compose.yml ======
+services:
+  db:
+    image: mariadb:10.11
+    container_name: mymail_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: \${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: \${MYSQL_DATABASE}
+      MYSQL_USER: \${MYSQL_USER}
+      MYSQL_PASSWORD: \${MYSQL_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - mymail_net
+
+  mailserver:
+    image: mailserver/docker-mailserver:latest
+    container_name: mymail_server
+    hostname: mail.\${MAIL_DOMAIN}
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      - "143:143"
+      - "587:587"
+      - "993:993"
+    environment:
+      - ENABLE_SPAMASSASSIN=1
+      - ENABLE_FAIL2BAN=1
+      - ONE_DIR=1
+      - PERMIT_DOCKER=network
+    volumes:
+      - mail_data:/var/mail
+      - mail_state:/var/mail-state
+      - ./config/mailserver:/tmp/docker-mailserver
+    networks:
+      - mymail_net
+
+  webmail:
+    image: roundcube/roundcubemail:latest
+    container_name: mymail_webmail
+    restart: unless-stopped
+    depends_on:
+      - db
+      - mailserver
+    ports:
+      - "8080:80"
+    environment:
+      ROUNDCUBEMAIL_DB_TYPE: mysql
+      ROUNDCUBEMAIL_DB_HOST: db
+      ROUNDCUBEMAIL_DB_NAME: \${MYSQL_DATABASE}
+      ROUNDCUBEMAIL_DB_USER: \${MYSQL_USER}
+      ROUNDCUBEMAIL_DB_PASSWORD: \${MYSQL_PASSWORD}
+      ROUNDCUBEMAIL_DEFAULT_HOST: mailserver
+      ROUNDCUBEMAIL_DEFAULT_PORT: 143
+      ROUNDCUBEMAIL_SMTP_SERVER: mailserver
+      ROUNDCUBEMAIL_SMTP_PORT: 587
+      ROUNDCUBEMAIL_DES_KEY: \${ROUNDCUBE_DES_KEY}
+    volumes:
+      - ./config/roundcube/custom.inc.php:/var/roundcube/config/custom.inc.php:ro
+    networks:
+      - mymail_net
+
+networks:
+  mymail_net:
+    driver: bridge
+
+volumes:
+  db_data:
+  mail_data:
+  mail_state:
+
+# ====== FILE 3: config/roundcube/custom.inc.php ======
+<?php
+$config['product_name'] = 'MyMail Webmail';
+$config['skin'] = 'elastic';
+$config['support_url'] = 'mailto:support@mymail.local';
+$config['plugins'] = ['archive', 'zipdownload', 'managesieve'];
+$config['imap_conn_options'] = [
+  'ssl' => ['verify_peer' => false, 'verify_peer_name' => false]
+];`,
+    explain: "Yahan <code>PERMIT_DOCKER=network</code> aur <code>verify_peer => false</code> local system par bina SSL error ke Roundcube aur Mailserver ko aapas me baat karne dete hain. Production me hum Let's Encrypt SSL lagayenge."
+  },
+  3: {
+    badge: "PHASE 03 • RUN & TEST LOCALLY",
+    title: "Apne System Par Chalana, Users Banana & Live Email Test",
+    summary: "Code save karne ke baad sirf 3 commands se poora project local system par live ho jayega. Aap 2 users banakar unke beech real email send/receive test kar sakte hain.",
+    cards: [
+      {
+        title: "1. Containers Start & User Create",
+        color: "cyan",
+        items: [
+          "<code>docker compose up -d</code> — Saari 3 services background me start karega.",
+          "<code>setup email add</code> — Mailserver me naye email accounts (e.g. <code>alice@mymail.local</code> aur <code>bob@mymail.local</code>) banayega.",
+          "First time start hone me ~30–60 seconds lagte hain."
+        ]
+      },
+      {
+        title: "2. Browser Me Test Karein",
+        color: "emerald",
+        items: [
+          "Browser me <code>http://localhost:8080</code> open karein.",
+          "<code>alice@mymail.local</code> se login karein aur <code>bob@mymail.local</code> ko ek email bhejein.",
+          "Logout karke Bob se login karein — Inbox me turant email dikhega! (Postfix ➔ Dovecot ➔ Roundcube)."
+        ]
+      }
+    ],
+    codeTitle: "Run, Create Accounts & Debug Logs",
+    code: `# 1. Project start karein
+docker compose up -d
+
+# 2. Check karein sabhi 3 containers healthy/running hain
+docker compose ps
+
+# 3. Do test email accounts banayein
+docker exec -it mymail_server setup email add alice@mymail.local AlicePass123!
+docker exec -it mymail_server setup email add bob@mymail.local BobPass123!
+
+# 4. Browser me open karein:
+# http://localhost:8080
+
+# 5. (Optional) Live mail logs dekhne ke liye:
+docker logs -f mymail_server`,
+    explain: "Jab Alice Bob ko mail bhejti hai, Roundcube SMTP (587) par <code>mymail_server</code> (Postfix) ko deta hai. Postfix local domain dekh kar Dovecot ke zariye Bob ke <code>Maildir</code> me save kar deta hai. Bob login karke IMAP (143) se read karta hai!"
+  },
+  4: {
+    badge: "PHASE 04 • LIVE PRODUCTION DEPLOYMENT",
+    title: "Production Server (VPS), Custom Domain, DNS & HTTPS SSL",
+    summary: "Jab local system par sab test ho jaye, toh aap ise Ubuntu Cloud VPS (DigitalOcean / Hetzner / AWS / Contabo) par live domain (e.g. mail.yourdomain.com) ke saath deploy kar sakte hain.",
+    cards: [
+      {
+        title: "1. VPS, Firewall & DNS Setup",
+        color: "purple",
+        items: [
+          "<strong>Cloud VPS:</strong> Ubuntu 22.04/24.04 LTS lein aur support se <strong>Outbound Port 25</strong> unblock karwayein.",
+          "<strong>DNS Records:</strong> A record (<code>mail</code> ➔ VPS IP), MX record (<code>@</code> ➔ <code>mail.yourdomain.com</code>), SPF, DKIM aur DMARC add karein.",
+          "<strong>Reverse DNS (PTR):</strong> VPS panel me IP ka PTR record <code>mail.yourdomain.com</code> set karein."
+        ]
+      },
+      {
+        title: "2. Production SSL + Nginx Reverse Proxy",
+        color: "rose",
+        items: [
+          "<code>.env</code> me <code>MAIL_DOMAIN=yourdomain.com</code> update karein.",
+          "Host machine par <strong>Nginx + Certbot</strong> lagayein taaki <code>https://mail.yourdomain.com</code> par free SSL chale.",
+          "<code>mail-tester.com</code> par test email bhej kar <strong>10/10 Spam Score</strong> verify karein!"
+        ]
+      }
+    ],
+    codeTitle: "Production VPS Commands + Nginx SSL Config (/etc/nginx/sites-available/mymail.conf)",
+    code: `# ====== 1. VPS Firewall Setup ======
+sudo ufw allow 22,80,443,25,587,143,993/tcp
+sudo ufw enable
+
+# ====== 2. Nginx Reverse Proxy (/etc/nginx/sites-available/mymail.conf) ======
+server {
+    listen 80;
+    server_name mail.yourdomain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+
+# Enable Nginx site & Install Free HTTPS SSL
+sudo ln -s /etc/nginx/sites-available/mymail.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d mail.yourdomain.com
+
+# ====== 3. Generate DKIM Key for Gmail/Outlook Inbox Delivery ======
+docker exec -it mymail_server setup config dkim
+# Generated public key ko apne DNS me TXT record (mail._domainkey) me add karein!`,
+    explain: "Production me Nginx port 80/443 par HTTPS handle karta hai aur traffic ko safely local Docker container (<code>127.0.0.1:8080</code>) par forward karta hai. Certbot SSL auto-renew karta hai aur DKIM aapke emails ko Gmail ke Spam folder me jaane se bachata hai."
+  }
+};
+
+function copyCodeBlock(preId, btn) {
+  const txt = $(preId).innerText;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copied! ✓";
+    btn.className = "rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white transition";
+    setTimeout(() => {
+      btn.textContent = old;
+      btn.className = "rounded-lg bg-slate-800 border border-slate-700 px-3 py-1 text-[11px] font-bold text-slate-200 hover:bg-slate-700 transition";
+    }, 1800);
+  });
+}
+
+function showProdPhase(num) {
+  document.querySelectorAll(".prod-nav-btn").forEach((btn, idx) => {
+    const active = (idx + 1) === num;
+    btn.className = active
+      ? "prod-nav-btn rounded-xl border-2 border-violet-600 bg-violet-50 p-3.5 text-left transition shadow-sm"
+      : "prod-nav-btn rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:bg-slate-50 transition";
+  });
+
+  const p = prodPhases[num];
+  if (!p) return;
+
+  $("prod-phase-box").innerHTML = `
+    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-5">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="rounded-full bg-violet-100 px-3 py-1 text-[11px] font-extrabold text-violet-800">${p.badge}</span>
+        <h3 class="mt-2 text-xl sm:text-2xl font-black text-slate-900">${p.title}</h3>
+        <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">${p.summary}</p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        ${p.cards.map(c => `
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">${c.title}</h4>
+            <ul class="mt-2.5 space-y-2 text-xs text-slate-600 leading-relaxed">
+              ${c.items.map(it => `<li class="flex gap-2"><span class="text-violet-600 font-bold">▸</span><span>${it}</span></li>`).join("")}
+            </ul>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <span class="text-[11px] font-mono font-bold text-violet-300">${p.codeTitle}</span>
+          <button onclick="copyCodeBlock('prod-code-pre', this)" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-1 text-[11px] font-bold text-slate-200 hover:bg-slate-700 transition">
+            Copy Code
+          </button>
+        </div>
+        <pre id="prod-code-pre" class="mono mt-3 overflow-x-auto text-xs text-emerald-300 leading-relaxed"></pre>
+      </div>
+
+      <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 leading-relaxed">
+        <span class="font-extrabold uppercase text-amber-800 block mb-1">💡 Easy Explanation (Ye Kaise Kaam Kar Raha Hai):</span>
+        ${p.explain}
+      </div>
+    </div>
+  `;
+  $("prod-code-pre").textContent = p.code;
+}
+
 // Initialize on Load
 window.addEventListener("DOMContentLoaded", () => {
   selectNode("browser");
   showStep(1);
   showTool("nginx");
+  showProdPhase(1);
 });
 </script>
 </body>
