@@ -1000,6 +1000,77 @@ volumes:
         </p>
       </div>
     </section>
+
+    <!-- 4. Logs Kaise Dekhein & Samjhein (Log Viewer & Interactive Decoder) -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📜 Logs Kaise Dekhein & Samjhein (Live Log Decoder)</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Koi bhi problem aaye toh sabse pehle logs check karte hain. Niche dekhein har service ke logs kahan milte hain aur unka matlab kya hota hai.</p>
+      </div>
+
+      <!-- Where to find logs (Docker vs Linux) -->
+      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-3.5">
+          <div class="text-xs font-extrabold text-purple-900">🚀 Postfix & Dovecot Logs</div>
+          <div class="mt-2 space-y-1.5 text-[11px]">
+            <div class="font-bold text-slate-500">Docker:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-emerald-300">docker logs -f mymail_server</code>
+            <div class="font-bold text-slate-500 pt-1">Native Ubuntu:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-cyan-300">sudo tail -f /var/log/mail.log</code>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5">
+          <div class="text-xs font-extrabold text-indigo-900">🖥️ Roundcube Webmail Logs</div>
+          <div class="mt-2 space-y-1.5 text-[11px]">
+            <div class="font-bold text-slate-500">Docker:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-emerald-300">docker logs -f mymail_webmail</code>
+            <div class="font-bold text-slate-500 pt-1">Native Ubuntu:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-cyan-300">tail -f /var/www/roundcube/logs/errors.log</code>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
+          <div class="text-xs font-extrabold text-emerald-900">🛡️ Nginx Reverse Proxy Logs</div>
+          <div class="mt-2 space-y-1.5 text-[11px]">
+            <div class="font-bold text-slate-500">Error Log:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-rose-300">sudo tail -f /var/log/nginx/error.log</code>
+            <div class="font-bold text-slate-500 pt-1">Access Log:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-cyan-300">sudo tail -f /var/log/nginx/access.log</code>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3.5">
+          <div class="text-xs font-extrabold text-amber-900">🗄️ MariaDB Database Logs</div>
+          <div class="mt-2 space-y-1.5 text-[11px]">
+            <div class="font-bold text-slate-500">Docker:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-emerald-300">docker logs -f mymail_db</code>
+            <div class="font-bold text-slate-500 pt-1">Native Ubuntu:</div>
+            <code class="mono block rounded bg-slate-900 px-2 py-1 text-cyan-300">sudo tail -f /var/log/mysql/error.log</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Log Line Decoder -->
+      <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">🔍 Interactive Log Decoder (Kisi bhi Log Sample par click karein)</span>
+          <span class="text-[11px] font-bold text-blue-600">Real-world log lines samjhein</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="showLogSample('sent')" id="log-btn-sent" class="log-nav-btn rounded-lg border-2 border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">✅ Postfix: Email Sent (250 OK)</button>
+          <button onclick="showLogSample('deferred')" id="log-btn-deferred" class="log-nav-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">⏳ Postfix: Deferred / Timeout</button>
+          <button onclick="showLogSample('bounced')" id="log-btn-bounced" class="log-nav-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">❌ Postfix: Bounced (550)</button>
+          <button onclick="showLogSample('dovecot')" id="log-btn-dovecot" class="log-nav-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">📥 Dovecot: IMAP Login</button>
+          <button onclick="showLogSample('dkim')" id="log-btn-dkim" class="log-nav-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">🔏 OpenDKIM: Signed</button>
+        </div>
+
+        <div id="log-decoder-box" class="rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Footer Info -->
@@ -2552,6 +2623,88 @@ function updateChecklist() {
   }
 }
 
+// --- Interactive Log Line Decoder ---
+const logSamples = {
+  sent: {
+    raw: "Nov 30 15:42:10 mail postfix/smtp[4821]: 7A9F21C045: to=<user@gmail.com>, relay=gmail-smtp-in.l.google.com[142.250.4.27]:25, delay=1.4, status=sent (250 2.0.0 OK)",
+    meaning: "Mubarak ho! Aapka email 100% successfully Gmail ke server par deliver ho gaya hai.",
+    parts: [
+      { token: "postfix/smtp[4821]", desc: "Postfix ka outbound SMTP process jo bahar mail bhej raha hai." },
+      { token: "7A9F21C045", desc: "Is email ki unique Queue ID (is ID se aap poori history grep kar sakte hain)." },
+      { token: "relay=...:25", desc: "Gmail ke MX server par Port 25 ke zariye connect hua." },
+      { token: "status=sent (250 2.0.0 OK)", desc: "Recipient server ne email accept kar liya!" }
+    ]
+  },
+  deferred: {
+    raw: "Nov 30 15:45:02 mail postfix/smtp[5102]: 8B3C44A112: to=<user@yahoo.com>, relay=none, delay=30, status=deferred (connect to mta6.am0.yahoodns.net:25: Connection timed out)",
+    meaning: "Email abhi gaya nahi hai, queue me atka hai. Postfix thodi der baad dobara try karega.",
+    parts: [
+      { token: "relay=none", desc: "Remote mail server se connection hi nahi ban paaya." },
+      { token: "status=deferred", desc: "Temporary failure — mail queue me wait kar raha hai." },
+      { token: "Port 25: Connection timed out", desc: "99% chance hai ki aapke Cloud VPS provider ne outbound Port 25 block kar rakha hai!" }
+    ]
+  },
+  bounced: {
+    raw: "Nov 30 15:48:19 mail postfix/smtp[5310]: 9C11E8D001: to=<wrong@gmail.com>, relay=gmail-smtp-in.l.google.com:25, status=bounced (host said: 550-5.1.1 The email account does not exist)",
+    meaning: "Email permanently reject (bounce) ho gaya hai. User ko ek failure reply wapas aayega.",
+    parts: [
+      { token: "status=bounced", desc: "Permanent error — Postfix ab isko dobara try nahi karega." },
+      { token: "550-5.1.1", desc: "SMTP Error Code 550 ka matlab hai ya toh recipient address galat hai, ya SPF/DKIM fail hone par block hua hai." }
+    ]
+  },
+  dovecot: {
+    raw: "Nov 30 15:50:05 mail dovecot: imap-login: Login: user=<alice@mymail.local>, method=PLAIN, rip=172.18.0.4, lip=172.18.0.3, mpid=892",
+    meaning: "Roundcube (172.18.0.4) ne Alice ke account me Dovecot IMAP ke zariye successfully login kiya.",
+    parts: [
+      { token: "dovecot: imap-login", desc: "Dovecot IMAP authentication log." },
+      { token: "user=<alice@mymail.local>", desc: "Kis email user ne login kiya." },
+      { token: "rip=172.18.0.4", desc: "Remote IP — Docker network me ye Roundcube container ki IP hai." }
+    ]
+  },
+  dkim: {
+    raw: "Nov 30 15:42:09 mail opendkim[312]: 7A9F21C045: DKIM-Signature field added (s=mail, d=yourdomain.com)",
+    meaning: "Email bahar jaane se pehle OpenDKIM ne uspe cryptographic signature laga diya hai.",
+    parts: [
+      { token: "opendkim[312]", desc: "OpenDKIM milter service." },
+      { token: "DKIM-Signature field added", desc: "Private key se digital signature add ho gaya." },
+      { token: "s=mail, d=yourdomain.com", desc: "Selector 'mail' aur domain 'yourdomain.com' — Gmail DNS me mail._domainkey check karega." }
+    ]
+  }
+};
+
+function showLogSample(key) {
+  document.querySelectorAll(".log-nav-btn").forEach(btn => {
+    const active = btn.id === `log-btn-${key}`;
+    btn.className = active
+      ? "log-nav-btn rounded-lg border-2 border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800"
+      : "log-nav-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700";
+  });
+
+  const s = logSamples[key];
+  if (!s) return;
+
+  $("log-decoder-box").innerHTML = `
+    <div class="space-y-3">
+      <div>
+        <span class="text-[10px] font-mono uppercase text-slate-400">Raw Server Log Line:</span>
+        <pre id="raw-log-pre" class="mono mt-1 overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-amber-300 leading-relaxed"></pre>
+      </div>
+      <div class="rounded-lg bg-emerald-950/60 border border-emerald-800/70 p-3 text-emerald-200">
+        <span class="font-bold text-emerald-400">💡 Simple Meaning:</span> ${s.meaning}
+      </div>
+      <div class="grid gap-2 sm:grid-cols-2">
+        ${s.parts.map(p => `
+          <div class="rounded-lg bg-slate-800/80 p-2.5 border border-slate-700">
+            <code class="mono text-[11px] font-bold text-cyan-300">${p.token}</code>
+            <p class="mt-1 text-[11px] text-slate-300">${p.desc}</p>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  $("raw-log-pre").textContent = s.raw;
+}
+
 // Initialize on Load
 window.addEventListener("DOMContentLoaded", () => {
   selectNode("browser");
@@ -2561,6 +2714,7 @@ window.addEventListener("DOMContentLoaded", () => {
   generateDnsRecords();
   showErrorFix("spam");
   updateChecklist();
+  showLogSample("sent");
 });
 </script>
 </body>
