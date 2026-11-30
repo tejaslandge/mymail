@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyMail Lab — Architecture Simulator & Step-by-Step Build Guide</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+  
+  /* Glowing / Animated Cable effects */
+  @keyframes flowDash {
+    to { stroke-dashoffset: -32; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(59, 130, 246, 0.4)); }
+    50% { filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.9)); }
+  }
+  @keyframes radarPing {
+    0% { r: 12px; opacity: 0.9; }
+    100% { r: 28px; opacity: 0; }
+  }
+  @keyframes packetFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .wire-base { stroke: #cbd5e1; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+  .wire-active {
+    stroke-dasharray: 8 6;
+    animation: flowDash 0.8s linear infinite;
+    stroke-width: 3.5;
+  }
+  
+  .node { cursor: pointer; transition: all 0.25s ease; }
+  .node .card-bg { transition: all 0.25s ease; fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.8; }
+  .node:hover .card-bg { stroke: #3b82f6; stroke-width: 2.2; filter: drop-shadow(0 6px 16px rgba(59, 130, 246, 0.15)); }
+  .node.selected .card-bg { stroke: #2563eb; stroke-width: 2.8; fill: #f8faff; filter: drop-shadow(0 8px 24px rgba(37, 99, 235, 0.2)); }
+  .node.node-active .card-bg { stroke: #10b981; stroke-width: 3; fill: #f0fdf4; filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.35)); }
+
+  .packet {
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .radar-ring {
+    animation: radarPing 1.5s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  }
+  
+  /* Scrollbar polish */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+</style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-3">
+      <div class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-xl font-black text-white shadow-md shadow-blue-500/20">
+        ✉️
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-black tracking-tight text-slate-900">MyMail</span>
+          <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-700">Lab & Guide</span>
+        </div>
+        <p class="text-xs text-slate-500">Interactive SVG Visualizer & Full Project Roadmap</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="switchView('sim')" id="tab-sim" class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-700 transition">
+        <span>⚡</span> Architecture Simulator
+      </button>
+      <button onclick="switchView('guide')" id="tab-guide" class="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>📖</span> Step-by-Step Build Guide
+      </button>
+      <button onclick="switchView('docker')" id="tab-docker" class="hidden md:flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>🐳</span> Docker Quickstart
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- Main Container -->
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+
+  <!-- ========================================== -->
+  <!-- VIEW 1: ARCHITECTURE LAB & PACKET SIMULATOR -->
+  <!-- ========================================== -->
+  <div id="view-sim" class="space-y-6">
+
+    <!-- Hero / Orientation Banner -->
+    <section class="grid gap-4 md:grid-cols-[1.4fr_0.6fr]">
+      <div class="rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-white p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-600">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
+          </span>
+          Animated SVG Network Simulator
+        </div>
+        <h1 class="mt-2 text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">How MyMail Works End to End</h1>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+          Watch real-time simulated packets travel across client, web server, application layer, IMAP storage, and SMTP transfer agent. Click any component or trigger a flow to see live animated pathways!
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-center">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Core Concept to Remember</div>
+        <p class="mt-2 text-sm leading-relaxed text-slate-700">
+          <strong class="text-blue-700">Roundcube</strong> is just the web UI (written in PHP). It does <em>not</em> store mail or deliver mail across the internet by itself. It talks to <strong>Dovecot</strong> (IMAP) to view mailboxes, and to <strong>Postfix</strong> (SMTP) to transmit letters.
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive SVG Architecture Stage -->
+    <section class="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm">
+      <!-- Diagram Header & Legend -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Live Architecture Diagram</h2>
+          <p class="text-xs text-slate-500">Click any block to inspect details • SVG cables animate during packet transfer</p>
+        </div>
+        <!-- Legend Badges -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-blue-700 border border-blue-200">
+            <span class="h-2 w-2 rounded-full bg-blue-600"></span> HTTPS (443)
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-cyan-50 px-2.5 py-1 text-cyan-700 border border-cyan-200">
+            <span class="h-2 w-2 rounded-full bg-cyan-600"></span> IMAP / IMAPS (143/993)
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-purple-50 px-2.5 py-1 text-purple-700 border border-purple-200">
+            <span class="h-2 w-2 rounded-full bg-purple-600"></span> SMTP (25/587)
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-amber-700 border border-amber-200">
+            <span class="h-2 w-2 rounded-full bg-amber-600"></span> Incoming Delivery
+          </span>
+        </div>
+      </div>
+
+      <!-- SVG Canvas Container -->
+      <div class="relative overflow-x-auto rounded-xl border border-slate-200 bg-gradient-to-b from-slate-50/80 to-white p-2">
+        <svg id="arch" viewBox="0 0 1020 540" class="w-full min-w-[850px] select-none" role="img" aria-label="MyMail Architecture Diagram">
+          <defs>
+            <!-- Drop Shadow for Cards -->
+            <filter id="card-shadow" x="-8%" y="-12%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.06"/>
+            </filter>
+            <!-- Glow Filter for active wires -->
+            <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+            </filter>
+            
+            <!-- Markers for Arrowheads -->
+            <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M1 1.5 L7 4.5 L1 7.5 Z" fill="#2563eb" />
+            </marker>
+            <marker id="arrow-cyan" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M1 1.5 L7 4.5 L1 7.5 Z" fill="#0891b2" />
+            </marker>
+            <marker id="arrow-purple" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M1 1.5 L7 4.5 L1 7.5 Z" fill="#7c3aed" />
+            </marker>
+            <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M1 1.5 L7 4.5 L1 7.5 Z" fill="#d97706" />
+            </marker>
+          </defs>
+
+          <!-- Layer Labels Background -->
+          <rect x="20" y="20" width="980" height="26" rx="6" fill="#f1f5f9" opacity="0.6"/>
+          <text x="35" y="37" class="text-[11px] font-extrabold fill-slate-400 uppercase tracking-widest">Client & Web Proxy</text>
+          <text x="470" y="37" class="text-[11px] font-extrabold fill-slate-400 uppercase tracking-widest">Webmail Core</text>
+          <text x="735" y="37" class="text-[11px] font-extrabold fill-slate-400 uppercase tracking-widest">Mail Transfer & Remote</text>
+
+          <!-- Connection Wires (Base Gray + Overlaid Active Layers) -->
+          <!-- 1. Browser to Nginx -->
+          <path id="wire-br-ngx" class="wire-base" d="M175 145 H245" marker-end="url(#arrow-blue)"/>
+          <path id="act-br-ngx" class="wire-base wire-active hidden" stroke="#2563eb" d="M175 145 H245"/>
+          <text x="210" y="133" text-anchor="middle" class="text-[11px] font-bold fill-blue-600">HTTPS</text>
+
+          <!-- 2. Nginx to Roundcube -->
+          <path id="wire-ngx-rc" class="wire-base" d="M395 145 H465" marker-end="url(#arrow-blue)"/>
+          <path id="act-ngx-rc" class="wire-base wire-active hidden" stroke="#2563eb" d="M395 145 H465"/>
+          <text x="430" y="133" text-anchor="middle" class="text-[11px] font-bold fill-blue-600">FastCGI / PHP</text>
+
+          <!-- 3. Roundcube to Dovecot (IMAP) -->
+          <path id="wire-rc-imap" class="wire-base" d="M540 205 V295 H360 V340" marker-end="url(#arrow-cyan)"/>
+          <path id="act-rc-imap" class="wire-base wire-active hidden" stroke="#0891b2" d="M540 205 V295 H360 V340"/>
+          <text x="445" y="283" text-anchor="middle" class="text-[11px] font-bold fill-cyan-700">IMAP (Port 143/993)</text>
+
+          <!-- 4. Roundcube to Postfix (SMTP submission) -->
+          <path id="wire-rc-post" class="wire-base" d="M620 145 H725" marker-end="url(#arrow-purple)"/>
+          <path id="act-rc-post" class="wire-base wire-active hidden" stroke="#7c3aed" d="M620 145 H725"/>
+          <text x="672" y="133" text-anchor="middle" class="text-[11px] font-bold fill-purple-700">SMTP (Port 587)</text>
+
+          <!-- 5. Dovecot to Mail Storage -->
+          <path id="wire-imap-store" class="wire-base" d="M360 415 V455" marker-end="url(#arrow-cyan)"/>
+          <path id="act-imap-store" class="wire-base wire-active hidden" stroke="#0891b2" d="M360 415 V455"/>
+          <text x="375" y="440" class="text-[10px] font-bold fill-cyan-800">Maildir / mbox</text>
+
+          <!-- 6. Postfix to Internet / Remote Servers -->
+          <path id="wire-post-ext" class="wire-base" d="M800 205 V340" marker-end="url(#arrow-purple)"/>
+          <path id="act-post-ext" class="wire-base wire-active hidden" stroke="#7c3aed" d="M800 205 V340"/>
+          <text x="815" y="275" class="text-[11px] font-bold fill-purple-700">SMTP Relay (Port 25)</text>
+
+          <!-- 7. Remote server incoming to Postfix & Dovecot delivery -->
+          <path id="wire-ext-in" class="wire-base" stroke-dasharray="5 4" d="M880 380 H945 V500 H435" marker-end="url(#arrow-amber)"/>
+          <path id="act-ext-in" class="wire-base wire-active hidden" stroke="#d97706" d="M880 380 H945 V500 H435"/>
+          <text x="730" y="520" text-anchor="middle" class="text-[11px] font-bold fill-amber-700">Incoming Delivery (LMTP / Postfix LDA)</text>
+
+          <!-- ================= SVG NODES ================= -->
+
+          <!-- 1. BROWSER NODE -->
+          <g class="node selected" data-node="browser" transform="translate(25 85)">
+            <rect class="card-bg" width="150" height="120" rx="16" filter="url(#card-shadow)"/>
+            <rect x="14" y="14" width="36" height="36" rx="10" fill="#eff6ff"/>
+            <!-- Browser Icon -->
+            <path d="M22 25 H42 M22 30 H36 M22 35 H40" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="24" cy="20" r="1.5" fill="#ef4444"/>
+            <circle cx="29" cy="20" r="1.5" fill="#f59e0b"/>
+            <circle cx="34" cy="20" r="1.5" fill="#10b981"/>
+            <text x="58" y="32" class="text-[15px] font-extrabold fill-slate-900">Browser</text>
+            <text x="58" y="46" class="text-[10px] font-semibold fill-blue-600">Client / App</text>
+            <line x1="14" y1="58" x2="136" y2="58" stroke="#f1f5f9"/>
+            <text x="14" y="76" class="text-[11px] font-semibold fill-slate-700">User Interface</text>
+            <text x="14" y="93" class="text-[10px] fill-slate-500">Inbox • Compose • Read</text>
+            <text x="14" y="107" class="text-[9px] font-mono fill-blue-600">https://mail.domain.com</text>
+          </g>
+
+          <!-- 2. NGINX NODE -->
+          <g class="node" data-node="nginx" transform="translate(245 85)">
+            <rect class="card-bg" width="150" height="120" rx="16" filter="url(#card-shadow)"/>
+            <rect x="14" y="14" width="36" height="36" rx="10" fill="#ecfdf5"/>
+            <!-- Shield / Proxy Icon -->
+            <path d="M32 20 L40 24 V32 C40 37 32 40 32 40 C32 40 24 37 24 32 V24 Z" stroke="#059669" stroke-width="2" fill="none"/>
+            <text x="58" y="32" class="text-[15px] font-extrabold fill-slate-900">Nginx</text>
+            <text x="58" y="46" class="text-[10px] font-semibold fill-emerald-600">Reverse Proxy</text>
+            <line x1="14" y1="58" x2="136" y2="58" stroke="#f1f5f9"/>
+            <text x="14" y="76" class="text-[11px] font-semibold fill-slate-700">TLS Termination</text>
+            <text x="14" y="93" class="text-[10px] fill-slate-500">Certbot SSL • FastCGI</text>
+            <text x="14" y="107" class="text-[9px] font-mono fill-slate-400">Ports 80 / 443</text>
+          </g>
+
+          <!-- 3. ROUNDCUBE NODE -->
+          <g class="node" data-node="roundcube" transform="translate(465 85)">
+            <rect class="card-bg" width="155" height="120" rx="16" filter="url(#card-shadow)"/>
+            <rect x="14" y="14" width="36" height="36" rx="10" fill="#eef2ff"/>
+            <!-- Webmail Box Icon -->
+            <rect x="22" y="22" width="20" height="18" rx="3" stroke="#4f46e5" stroke-width="2" fill="none"/>
+            <path d="M22 25 L32 31 L42 25" stroke="#4f46e5" stroke-width="2" fill="none"/>
+            <text x="58" y="32" class="text-[15px] font-extrabold fill-slate-900">Roundcube</text>
+            <text x="58" y="46" class="text-[10px] font-semibold fill-indigo-600">Webmail Engine</text>
+            <line x1="14" y1="58" x2="141" y2="58" stroke="#f1f5f9"/>
+            <text x="14" y="76" class="text-[11px] font-semibold fill-slate-700">PHP Application</text>
+            <text x="14" y="93" class="text-[10px] fill-slate-500">Database: MySQL/SQLite</text>
+            <text x="14" y="107" class="text-[9px] font-mono fill-indigo-600">/var/www/roundcube</text>
+          </g>
+
+          <!-- 4. POSTFIX NODE -->
+          <g class="node" data-node="postfix" transform="translate(725 85)">
+            <rect class="card-bg" width="155" height="120" rx="16" filter="url(#card-shadow)"/>
+            <rect x="14" y="14" width="36" height="36" rx="10" fill="#faf5ff"/>
+            <!-- Mail Transfer Rocket / Server Icon -->
+            <path d="M25 24 H39 V36 H25 Z" stroke="#7c3aed" stroke-width="2" fill="none"/>
+            <path d="M25 25 L32 30 L39 25" stroke="#7c3aed" stroke-width="2" fill="none"/>
+            <path d="M32 36 V42 M27 42 H37" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/>
+            <text x="58" y="32" class="text-[15px] font-extrabold fill-slate-900">Postfix</text>
+            <text x="58" y="46" class="text-[10px] font-semibold fill-purple-600">MTA (SMTP Server)</text>
+            <line x1="14" y1="58" x2="141" y2="58" stroke="#f1f5f9"/>
+            <text x="14" y="76" class="text-[11px] font-semibold fill-slate-700">Mail Transfer Agent</text>
+            <text x="14" y="93" class="text-[10px] fill-slate-500">Queue • Relay • SPF/DKIM</text>
+            <text x="14" y="107" class="text-[9px] font-mono fill-purple-600">Ports 25 / 465 / 587</text>
+          </g>
+
+          <!-- 5. DOVECOT (IMAP) NODE -->
+          <g class="node" data-node="imap" transform="translate(285 340)">
+            <rect class="card-bg" width="150" height="75" rx="16" filter="url(#card-shadow)"/>
+            <rect x="12" y="12" width="32" height="32" rx="8" fill="#ecfeff"/>
+            <path d="M20 20 H36 V34 H20 Z" stroke="#0891b2" stroke-width="2" fill="none"/>
+            <path d="M20 25 H36 M28 25 V34" stroke="#0891b2" stroke-width="1.8"/>
+            <text x="52" y="30" class="text-[14px] font-extrabold fill-slate-900">Dovecot</text>
+            <text x="52" y="44" class="text-[10px] font-semibold fill-cyan-600">IMAP / POP3 Server</text>
+            <text x="12" y="62" class="text-[10px] fill-slate-500">Auth & Mailbox Access (143/993)</text>
+          </g>
+
+          <!-- 6. STORAGE NODE -->
+          <g class="node" data-node="storage" transform="translate(285 455)">
+            <rect class="card-bg" width="150" height="70" rx="16" filter="url(#card-shadow)"/>
+            <rect x="12" y="12" width="32" height="32" rx="8" fill="#f0fdf4"/>
+            <!-- Cylinder Database Icon -->
+            <ellipse cx="28" cy="22" rx="10" ry="4" stroke="#16a34a" stroke-width="1.8" fill="none"/>
+            <path d="M18 22 V34 C18 38 38 38 38 34 V22" stroke="#16a34a" stroke-width="1.8" fill="none"/>
+            <path d="M18 28 C18 32 38 32 38 28" stroke="#16a34a" stroke-width="1.5" fill="none"/>
+            <text x="52" y="30" class="text-[14px] font-extrabold fill-slate-900">Mailbox Storage</text>
+            <text x="52" y="44" class="text-[10px] font-semibold fill-emerald-600">Maildir / mbox</text>
+            <text x="12" y="60" class="text-[10px] font-mono fill-slate-500">/var/mail/vhosts/...</text>
+          </g>
+
+          <!-- 7. EXTERNAL MAIL SERVERS -->
+          <g class="node" data-node="external" transform="translate(725 340)">
+            <rect class="card-bg" width="155" height="75" rx="16" filter="url(#card-shadow)"/>
+            <rect x="12" y="12" width="32" height="32" rx="8" fill="#fffbeb"/>
+            <!-- Cloud / Globe Icon -->
+            <path d="M22 28 C20 28 18 26 18 24 C18 22 20 20 22 20 C23 18 26 16 29 16 C33 16 36 19 36 22 C38 22 40 24 40 26 C40 28 38 30 36 30 H22 Z" stroke="#d97706" stroke-width="1.8" fill="none"/>
+            <text x="52" y="30" class="text-[14px] font-extrabold fill-slate-900">Internet Mail</text>
+            <text x="52" y="44" class="text-[10px] font-semibold fill-amber-600">Gmail, Outlook, etc.</text>
+            <text x="12" y="62" class="text-[10px] fill-slate-500">DNS MX • Outgoing / Incoming</text>
+          </g>
+
+          <!-- ================= ANIMATED FLYING PACKET ================= -->
+          <g id="live-packet" class="packet opacity-0">
+            <!-- Ping ring -->
+            <circle class="radar-ring" cx="0" cy="0" r="14" fill="#3b82f6"/>
+            <!-- Core badge with envelope -->
+            <circle cx="0" cy="0" r="13" fill="#2563eb" stroke="#ffffff" stroke-width="2.5" filter="drop-shadow(0 2px 5px rgba(0,0,0,0.3))"/>
+            <path d="M-6 -4 H6 V5 H-6 Z" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+            <path d="M-6 -4 L0 1 L6 -4" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Controls & Live Step Inspector Bar -->
+      <div class="mt-4 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+        <!-- Playback Panel -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Interactive Simulation Flows</span>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+              <span>Speed:</span>
+              <button onclick="setSpeed(1)" id="spd-1" class="rounded px-2 py-0.5 font-bold bg-white border border-slate-200 text-blue-600">1x</button>
+              <button onclick="setSpeed(1.5)" id="spd-1.5" class="rounded px-2 py-0.5 font-bold bg-white border border-slate-200 text-slate-600">1.5x</button>
+              <button onclick="setSpeed(2)" id="spd-2" class="rounded px-2 py-0.5 font-bold bg-white border border-slate-200 text-slate-600">2x</button>
+            </div>
+          </div>
+
+          <!-- Flow Buttons -->
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button onclick="playFlow('read')" id="btn-read" class="flex items-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-cyan-700 shadow-sm transition">
+              <span>📥</span> Play Read Email (IMAP)
+            </button>
+            <button onclick="playFlow('send')" id="btn-send" class="flex items-center gap-1.5 rounded-lg bg-purple-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-purple-700 shadow-sm transition">
+              <span>📤</span> Play Send Email (SMTP)
+            </button>
+            <button onclick="playFlow('incoming')" id="btn-incoming" class="flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 shadow-sm transition">
+              <span>🌐</span> Play Incoming Email
+            </button>
+            <button onclick="pauseResumeFlow()" id="btn-pause" class="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+              <span>⏸</span> Pause
+            </button>
+            <button onclick="resetFlow()" class="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 transition">
+              <span>↺</span> Reset
+            </button>
+          </div>
+
+          <!-- Live Step Status Box -->
+          <div class="mt-4 rounded-xl border border-slate-200/80 bg-white p-3.5">
+            <div class="flex items-center justify-between">
+              <span id="flow-title" class="text-xs font-extrabold text-slate-900">Choose a flow above to start animation</span>
+              <span id="step-badge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">Ready</span>
+            </div>
+            <p id="flow-narrative" class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+              Click a button above to watch animated packets trace the exact network route with step-by-step technical commentary.
+            </p>
+            <div id="flow-steps" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Node Deep Dive Inspector -->
+        <aside class="rounded-xl border border-blue-200/80 bg-gradient-to-br from-blue-50/50 to-white p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Selected Node Specs</span>
+              <span id="detail-tag" class="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">Client</span>
+            </div>
+            <h3 id="detail-title" class="mt-2 text-base font-extrabold text-slate-900">Browser / User Client</h3>
+            <p id="detail-desc" class="mt-1.5 text-xs leading-relaxed text-slate-600">
+              The end user opens their web browser and navigates to the mail domain. All UI rendering happens here.
+            </p>
+
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="rounded-lg bg-white p-2.5 border border-slate-200/70">
+                <span class="font-bold text-slate-500 text-[10px] uppercase block">Key Config / Location:</span>
+                <span id="detail-config" class="font-mono text-[11px] text-slate-800 break-all font-semibold">Client HTTPS Request</span>
+              </div>
+              <div class="rounded-lg bg-white p-2.5 border border-slate-200/70">
+                <span class="font-bold text-slate-500 text-[10px] uppercase block">Default Ports Used:</span>
+                <span id="detail-port" class="font-mono text-[11px] text-blue-600 font-bold">443 (HTTPS)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-lg border border-amber-200 bg-amber-50/60 p-2.5 text-xs text-amber-900">
+            <span class="font-bold text-[10px] uppercase text-amber-700 block">Pro Tip / Common Pitfall:</span>
+            <span id="detail-tip" class="text-[11px]">The browser connects only to Nginx via HTTPS. It NEVER connects directly to Postfix or Dovecot ports!</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Deep-dive Comparison Cards -->
+    <section class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-cyan-100 text-sm font-bold text-cyan-800">1</span>
+          <h3 class="text-base font-bold text-slate-900">Reading Mail (IMAP Protocol Flow)</h3>
+        </div>
+        <ol class="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+          <li class="flex gap-2">
+            <span class="font-bold text-cyan-700">01.</span>
+            <span>Browser makes HTTPS GET request for mailbox data (e.g. <code class="mono bg-slate-100 px-1 py-0.5 rounded">/?_task=mail&_mbox=INBOX</code>).</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-cyan-700">02.</span>
+            <span>Nginx terminates TLS and forwards the PHP request to Roundcube via FastCGI (php-fpm).</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-cyan-700">03.</span>
+            <span>Roundcube initiates a server-side IMAP socket connection to <strong>Dovecot</strong> (Port 143 or 993).</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-cyan-700">04.</span>
+            <span>Dovecot reads the user's storage directory (e.g. <code class="mono bg-slate-100 px-1 py-0.5 rounded">Maildir/cur/</code>) and returns message headers & flags.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-cyan-700">05.</span>
+            <span>Roundcube packages the emails into HTML/JSON and returns it through Nginx to the browser.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-purple-100 text-sm font-bold text-purple-800">2</span>
+          <h3 class="text-base font-bold text-slate-900">Sending Mail (SMTP Protocol Flow)</h3>
+        </div>
+        <ol class="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+          <li class="flex gap-2">
+            <span class="font-bold text-purple-700">01.</span>
+            <span>User clicks <strong>Send</strong> in Roundcube. Browser submits message payload over HTTPS POST.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-purple-700">02.</span>
+            <span>Roundcube authenticates against <strong>Postfix</strong> over SMTP submission port (Port 587 or 25) with SASL credentials.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-purple-700">03.</span>
+            <span>Postfix queues the email in <code class="mono bg-slate-100 px-1 py-0.5 rounded">/var/spool/postfix</code> and inspects DKIM signatures.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-purple-700">04.</span>
+            <span>Postfix performs a DNS query for the recipient's <strong>MX record</strong> (e.g. Google's <code class="mono bg-slate-100 px-1 py-0.5 rounded">aspmx.l.google.com</code>).</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-bold text-purple-700">05.</span>
+            <span>Postfix connects via outbound SMTP (Port 25) to hand the email over to the remote mail exchange.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VIEW 2: STEP-BY-STEP BUILD GUIDE           -->
+  <!-- ========================================== -->
+  <div id="view-guide" class="space-y-6 hidden">
+    <!-- Guide Header -->
+    <section class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-blue-50/40 to-white p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+        <span>🛠️</span> Complete Hands-On Implementation Roadmap
+      </div>
+      <h2 class="mt-2 text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">How to Build This Mail Server Project From Scratch</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 max-w-3xl">
+        Follow these 6 practical steps to set up your own functional private mail system using <strong>Ubuntu 22.04/24.04 LTS</strong>, <strong>Postfix</strong>, <strong>Dovecot</strong>, and <strong>Roundcube Webmail</strong>. Every step includes visual architecture, configuration files, and verification commands.
+      </p>
+    </section>
+
+    <!-- Visual Interactive Pipeline Stepper (SVG based) -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
+      <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Project Implementation Stages (Click to Jump)</h3>
+      
+      <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <button onclick="showStep(1)" id="step-btn-1" class="step-nav-btn rounded-xl border-2 border-blue-600 bg-blue-50 p-3 text-left transition">
+          <div class="text-[10px] font-extrabold text-blue-700 uppercase">Step 01</div>
+          <div class="mt-1 text-xs font-bold text-slate-900">Domain & DNS</div>
+          <div class="text-[10px] text-slate-500">MX, SPF, DKIM</div>
+        </button>
+
+        <button onclick="showStep(2)" id="step-btn-2" class="step-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Step 02</div>
+          <div class="mt-1 text-xs font-bold text-slate-900">Server & UFW</div>
+          <div class="text-[10px] text-slate-500">Firewall & Ports</div>
+        </button>
+
+        <button onclick="showStep(3)" id="step-btn-3" class="step-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Step 03</div>
+          <div class="mt-1 text-xs font-bold text-slate-900">Postfix (MTA)</div>
+          <div class="text-[10px] text-slate-500">SMTP Sending</div>
+        </button>
+
+        <button onclick="showStep(4)" id="step-btn-4" class="step-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Step 04</div>
+          <div class="mt-1 text-xs font-bold text-slate-900">Dovecot (MDA)</div>
+          <div class="text-[10px] text-slate-500">IMAP & Maildir</div>
+        </button>
+
+        <button onclick="showStep(5)" id="step-btn-5" class="step-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Step 05</div>
+          <div class="mt-1 text-xs font-bold text-slate-900">Roundcube UI</div>
+          <div class="text-[10px] text-slate-500">Webmail & DB</div>
+        </button>
+
+        <button onclick="showStep(6)" id="step-btn-6" class="step-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Step 06</div>
+          <div class="mt-1 text-xs font-bold text-slate-900">Nginx & SSL</div>
+          <div class="text-[10px] text-slate-500">Certbot & Proxy</div>
+        </button>
+      </div>
+
+      <!-- Step Content Area -->
+      <div class="mt-6 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-5 sm:p-6" id="step-content-box">
+        <!-- Injected via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Architecture Checklist & Security Golden Rules -->
+    <section class="grid gap-4 md:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h4 class="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <span class="text-emerald-500">🛡️</span> Deliverability Trio
+        </h4>
+        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+          Without these 3 DNS TXT records, Gmail and Outlook will dump your emails straight into Spam:
+        </p>
+        <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+          <li><strong>SPF:</strong> Declares which server IP is authorized to send for your domain.</li>
+          <li><strong>DKIM:</strong> Cryptographic signature in every email header verifying it hasn't been altered.</li>
+          <li><strong>DMARC:</strong> Instruction to receiving servers on how to handle failures (<code class="mono text-[10px] bg-slate-100 p-0.5">p=quarantine</code> or <code class="mono text-[10px] bg-slate-100 p-0.5">p=reject</code>).</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h4 class="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <span class="text-blue-500">🔒</span> Port 25 Cloud Provider Trap
+        </h4>
+        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+          Almost all major cloud VPS hosts (AWS EC2, DigitalOcean, Hetzner, Linode, Vultr) <strong>block outbound Port 25 by default</strong> to prevent spam abuse.
+        </p>
+        <p class="mt-2 text-xs text-slate-700">
+          <strong>Solution:</strong> Open a support ticket asking to unblock Port 25 for legitimate mail hosting, or configure an SMTP relay like Amazon SES, SendGrid, or Postmark.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h4 class="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <span class="text-purple-500">🏷️</span> PTR Record (Reverse DNS)
+        </h4>
+        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+          Receiving mail servers will check if your server's IP address resolves backwards to your mail hostname (<code class="mono text-[10px] bg-slate-100 p-0.5">mail.yourdomain.com</code>).
+        </p>
+        <p class="mt-2 text-xs text-slate-700">
+          Set up a <strong>rDNS / PTR record</strong> in your VPS provider's networking console to match your server's fully qualified domain name (FQDN).
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VIEW 3: DOCKER COMPOSE QUICKSTART          -->
+  <!-- ========================================== -->
+  <div id="view-docker" class="space-y-6 hidden">
+    <section class="rounded-2xl border border-cyan-100 bg-gradient-to-r from-cyan-50/70 via-blue-50/40 to-white p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-cyan-700">
+        <span>🐳</span> 5-Minute Containerized Setup
+      </div>
+      <h2 class="mt-2 text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">Run Full Mail Server Stack with Docker Compose</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 max-w-3xl">
+        Want to test and run this entire architecture on your local machine or server without manually configuring Linux daemons? Use this production-grade Docker Compose manifest.
+      </p>
+    </section>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="h-3 w-3 rounded-full bg-cyan-500"></span>
+          <span class="text-xs font-mono font-bold text-slate-700">docker-compose.yml</span>
+        </div>
+        <button onclick="copyDockerYaml()" id="copy-btn" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+          Copy YAML
+        </button>
+      </div>
+
+      <pre id="docker-code" class="mono mt-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs leading-relaxed text-cyan-300">
+version: '3.8'
+
+services:
+  # 1. Roundcube Webmail Frontend
+  roundcube:
+    image: roundcube/roundcubemail:latest
+    container_name: mymail_webmail
+    restart: always
+    environment:
+      ROUNDCUBEMAIL_DEFAULT_HOST: 'tls://mailserver'
+      ROUNDCUBEMAIL_DEFAULT_PORT: '143'
+      ROUNDCUBEMAIL_SMTP_SERVER: 'tls://mailserver'
+      ROUNDCUBEMAIL_SMTP_PORT: '587'
+      ROUNDCUBEMAIL_DES_KEY: 'your_super_secret_24_char_key'
+    ports:
+      - "8080:80"
+    depends_on:
+      - mailserver
+    networks:
+      - mail_network
+
+  # 2. Complete Mailserver (Postfix + Dovecot + SpamAssassin + ClamAV + OpenDKIM)
+  mailserver:
+    image: mailserver/docker-mailserver:latest
+    container_name: mymail_server
+    hostname: mail
+    domainname: example.com
+    restart: always
+    ports:
+      - "25:25"      # SMTP incoming
+      - "143:143"    # IMAP StartTLS
+      - "587:587"    # SMTP submission
+      - "993:993"    # IMAPS SSL
+    volumes:
+      - mail_data:/var/mail
+      - mail_state:/var/mail-state
+      - mail_logs:/var/log/mail
+      - ./config/:/tmp/docker-mailserver/
+    environment:
+      - ENABLE_SPAMASSASSIN=1
+      - ENABLE_CLAMAV=0
+      - ENABLE_FAIL2BAN=1
+      - ENABLE_POSTGREY=0
+      - ONE_DIR=1
+      - DMS_SSL=0
+    cap_add:
+      - NET_ADMIN
+    networks:
+      - mail_network
+
+networks:
+  mail_network:
+    driver: bridge
+
+volumes:
+  mail_data:
+  mail_state:
+  mail_logs:
+      </pre>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <span class="text-xs font-bold text-slate-800">1. Start Containers</span>
+          <code class="mono mt-1 block rounded bg-white p-2 text-xs text-slate-700 border border-slate-200">docker compose up -d</code>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <span class="text-xs font-bold text-slate-800">2. Create First Email User</span>
+          <code class="mono mt-1 block rounded bg-white p-2 text-[11px] text-slate-700 border border-slate-200">docker exec -it mymail_server setup email add user@example.com MyPass123!</code>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <span class="text-xs font-bold text-slate-800">3. Access Webmail</span>
+          <p class="mt-1 text-xs text-slate-600">Open <a href="http://localhost:8080" target="_blank" class="font-bold text-blue-600 underline">http://localhost:8080</a> in your browser and log in!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Info -->
+  <footer class="border-t border-slate-200 pt-5 pb-8 text-center text-xs text-slate-400">
+    <p>MyMail Architecture Lab & Guide • Interactive Vector SVG Animations • Pure Vanilla JS & Tailwind CSS</p>
+  </footer>
+
+</main>
+
+<!-- JAVASCRIPT ENGINE -->
+<script>
+// --- State & DOM References ---
+const $ = id => document.getElementById(id);
+let running = false;
+let paused = false;
+let animationTimeouts = [];
+let animSpeed = 1;
+let currentFlowKey = null;
+let currentStepIdx = 0;
+
+// Detailed Node Information
+const nodeSpecs = {
+  browser: {
+    title: "Web Browser (Client Layer)",
+    tag: "Client Application",
+    desc: "The end-user client interface (Chrome, Safari, Firefox, or Mobile). Users authenticate, read messages, draft responses, and organize folders. Communicates exclusively via HTTPS with the web server.",
+    config: "Browser User Agent -> https://mail.domain.com",
+    port: "443 (HTTPS)",
+    tip: "The browser connects only to Nginx. In a secure architecture, mail protocol ports (143, 993, 25, 587) are never directly accessed by the browser."
+  },
+  nginx: {
+    title: "Nginx Reverse Proxy & Web Server",
+    tag: "TLS & Reverse Proxy",
+    desc: "Nginx accepts incoming HTTPS requests from browsers, handles TLS encryption/decryption using Let's Encrypt certificates, serves static assets (CSS, images), and passes PHP scripts to php-fpm.",
+    config: "/etc/nginx/sites-available/roundcube.conf",
+    port: "80 (HTTP redirect) & 443 (HTTPS)",
+    tip: "Use strong HTTP security headers (HSTS, CSP, X-Frame-Options) in your Nginx config to protect against clickjacking and session theft."
+  },
+  roundcube: {
+    title: "Roundcube Webmail Application",
+    tag: "PHP Application Layer",
+    desc: "A modern, browser-based multilingual IMAP client written in PHP. Renders the user interface, manages address books and user identities, connects via IMAP to read mail, and submits outgoing mail to Postfix via SMTP.",
+    config: "/var/www/roundcube/config/config.inc.php",
+    port: "Internal FastCGI (9000 or unix socket)",
+    tip: "Roundcube does NOT store email files itself! It acts as an IMAP client. If Roundcube goes down, stored emails remain completely safe in Dovecot."
+  },
+  postfix: {
+    title: "Postfix (Mail Transfer Agent / MTA)",
+    tag: "SMTP Mail Transport",
+    desc: "The workhorse routing engine. Postfix accepts outbound mail from Roundcube via SMTP Port 587, inspects credentials, signs with OpenDKIM, queues messages, looks up remote MX records in DNS, and delivers to external servers on Port 25.",
+    config: "/etc/postfix/main.cf & /etc/postfix/master.cf",
+    port: "25 (Server-to-Server) & 587 (Client Submission)",
+    tip: "Never allow open relaying! Ensure `smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination`."
+  },
+  imap: {
+    title: "Dovecot (Mail Delivery Agent / MDA)",
+    tag: "IMAP / POP3 Daemon",
+    desc: "Dovecot exposes stored mailboxes to Roundcube over standard IMAP/IMAPS protocols. It handles folder hierarchies, search indexing, read/unread flags, and SASL authentication for mail users.",
+    config: "/etc/dovecot/dovecot.conf & /etc/dovecot/conf.d/",
+    port: "143 (IMAP StartTLS) & 993 (IMAPS SSL)",
+    tip: "Use the Maildir format (`mail_location = maildir:~/Maildir`) rather than legacy mbox, so individual emails are stored in single files to avoid corruption."
+  },
+  storage: {
+    title: "Mailbox Storage (Maildir Hierarchy)",
+    tag: "File System Storage",
+    desc: "The physical server disk directories where emails reside. With Maildir, each email is an independent file stored under cur/, new/, or tmp/ subfolders with unique UUIDs.",
+    config: "/var/mail/vhosts/domain.com/user/Maildir/",
+    port: "Local Linux POSIX Filesystem",
+    tip: "Ensure proper file permissions (usually `vmail:vmail` with mode 0700) so no unauthorized system user can read private mailboxes."
+  },
+  external: {
+    title: "External Mail Servers (Remote Internet)",
+    tag: "Remote MX Servers",
+    desc: "External email providers such as Gmail, Outlook, Yahoo, and corporate mail exchanges. Postfix queries public DNS to locate their MX records and hands off outgoing mail over Port 25.",
+    config: "Public DNS MX Records (e.g., google.com MX 5 gmail-smtp-in.l.google.com)",
+    port: "25 (Inbound/Outbound SMTP)",
+    tip: "Ensure your server's Public IP has a valid PTR (Reverse DNS) record configured with your hosting provider, otherwise remote servers will reject your mail!"
+  }
+};
+
+// Simulation Paths & Coordinates
+const flows = {
+  read: {
+    title: "Read Email Flow (HTTPS -> Roundcube -> IMAP -> Maildir)",
+    desc: "The user clicks 'Inbox' in their browser. Roundcube opens an IMAP socket to Dovecot to retrieve messages from the Maildir storage.",
+    steps: [
+      { node: "browser", text: "1. User opens their browser and navigates to the webmail Inbox.", wire: "act-br-ngx", path: "M175 145 H245" },
+      { node: "nginx", text: "2. Nginx accepts HTTPS (Port 443), decrypts TLS, and forwards request to PHP-FPM.", wire: "act-ngx-rc", path: "M395 145 H465" },
+      { node: "roundcube", text: "3. Roundcube initiates a backend IMAP connection to Dovecot.", wire: "act-rc-imap", path: "M540 205 V295 H360 V340" },
+      { node: "imap", text: "4. Dovecot verifies user authorization and accesses the mailbox directory.", wire: "act-imap-store", path: "M360 415 V455" },
+      { node: "storage", text: "5. Message headers and contents are read from disk (Maildir format).", wire: "act-imap-store", path: "M360 455 V415" },
+      { node: "imap", text: "6. Dovecot returns the message list to Roundcube over the IMAP socket.", wire: "act-rc-imap", path: "M360 340 V295 H540 V205" },
+      { node: "roundcube", text: "7. Roundcube compiles the inbox HTML and sends response back through Nginx.", wire: "act-ngx-rc", path: "M465 145 H395" },
+      { node: "browser", text: "8. Browser renders the new messages in the clean user interface!", wire: "act-br-ngx", path: "M245 145 H175" }
+    ]
+  },
+  send: {
+    title: "Send Email Flow (Browser -> Postfix Submission -> Remote MX)",
+    desc: "User writes an email and clicks 'Send'. Roundcube submits it to Postfix, which queues and relays it to the recipient's mail server.",
+    steps: [
+      { node: "browser", text: "1. User drafts email and clicks 'Send'. Browser sends HTTPS POST payload.", wire: "act-br-ngx", path: "M175 145 H245" },
+      { node: "nginx", text: "2. Nginx routes the message payload to Roundcube webmail application.", wire: "act-ngx-rc", path: "M395 145 H465" },
+      { node: "roundcube", text: "3. Roundcube connects to Postfix via SMTP Submission (Port 587) with SASL credentials.", wire: "act-rc-post", path: "M620 145 H725" },
+      { node: "postfix", text: "4. Postfix places message in the spool queue and signs it with OpenDKIM key.", wire: "act-rc-post", path: null },
+      { node: "postfix", text: "5. Postfix queries DNS for recipient's MX record and connects to external server.", wire: "act-post-ext", path: "M800 205 V340" },
+      { node: "external", text: "6. Recipient server accepts delivery over SMTP Port 25. Transmission complete!", wire: "act-post-ext", path: null }
+    ]
+  },
+  incoming: {
+    title: "Incoming Email Flow (Remote Server -> Postfix -> Dovecot -> Storage)",
+    desc: "An external server (e.g. Gmail) connects to your server's Port 25 to deliver an incoming email.",
+    steps: [
+      { node: "external", text: "1. External mail server performs DNS MX lookup and connects to Postfix Port 25.", wire: "act-ext-in", path: "M880 380 H945 V500 H435" },
+      { node: "postfix", text: "2. Postfix checks SPF/DKIM, validates the recipient address, and accepts delivery.", wire: "act-ext-in", path: null },
+      { node: "storage", text: "3. Postfix hands email to Dovecot LMTP, which writes the file into Maildir/new/.", wire: "act-imap-store", path: "M360 415 V455" },
+      { node: "imap", text: "4. Dovecot indexes the new email file in the user's Inbox.", wire: "act-rc-imap", path: "M360 340 V295 H540 V205" },
+      { node: "browser", text: "5. Next time user checks webmail, the new message appears instantly!", wire: "act-br-ngx", path: "M245 145 H175" }
+    ]
+  }
+};
+
+// Select and Inspect a Node
+function selectNode(k) {
+  document.querySelectorAll(".node").forEach(n => {
+    n.classList.toggle("selected", n.dataset.node === k);
+  });
+  const data = nodeSpecs[k];
+  if (!data) return;
+  $("detail-title").textContent = data.title;
+  $("detail-tag").textContent = data.tag;
+  $("detail-desc").textContent = data.desc;
+  $("detail-config").textContent = data.config;
+  $("detail-port").textContent = data.port;
+  $("detail-tip").textContent = data.tip;
+}
+
+// Bind click event to diagram nodes
+document.querySelectorAll(".node").forEach(n => {
+  n.addEventListener("click", () => selectNode(n.dataset.node));
+});
+
+// Speed selector
+function setSpeed(sp) {
+  animSpeed = sp;
+  [1, 1.5, 2].forEach(s => {
+    const el = $("spd-" + s);
+    if (s === sp) {
+      el.className = "rounded px-2 py-0.5 font-bold bg-blue-600 text-white";
+    } else {
+      el.className = "rounded px-2 py-0.5 font-bold bg-white border border-slate-200 text-slate-600";
+    }
+  });
+}
+
+// Clear all active wires and highlights
+function clearActiveWires() {
+  document.querySelectorAll(".wire-active").forEach(w => w.classList.add("hidden"));
+  document.querySelectorAll(".node").forEach(n => n.classList.remove("node-active"));
+  const pkt = $("live-packet");
+  pkt.classList.add("opacity-0");
+  pkt.removeAttribute("transform");
+}
+
+function resetFlow() {
+  animationTimeouts.forEach(clearTimeout);
+  animationTimeouts = [];
+  running = false;
+  paused = false;
+  currentFlowKey = null;
+  currentStepIdx = 0;
+  clearActiveWires();
+  $("flow-title").textContent = "Choose a flow above to start animation";
+  $("step-badge").textContent = "Ready";
+  $("step-badge").className = "rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500";
+  $("flow-narrative").textContent = "Click a button above to watch animated packets trace the exact network route.";
+  $("flow-steps").innerHTML = "";
+  $("btn-pause").innerHTML = "<span>⏸</span> Pause";
+  selectNode("browser");
+}
+
+// Animate packet along an SVG path string
+function animatePacketAlong(dString, duration, callback) {
+  if (!dString) {
+    if (callback) setTimeout(callback, duration / animSpeed);
+    return;
+  }
+  const svg = $("arch");
+  const packet = $("live-packet");
+  const tempPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  tempPath.setAttribute("d", dString);
+  tempPath.setAttribute("fill", "none");
+  tempPath.setAttribute("stroke", "transparent");
+  svg.appendChild(tempPath);
+
+  const totalLength = tempPath.getTotalLength();
+  packet.classList.remove("opacity-0");
+  const startTime = performance.now();
+  const adjustedDuration = duration / animSpeed;
+
+  function step(now) {
+    if (!running) {
+      tempPath.remove();
+      packet.classList.add("opacity-0");
+      return;
+    }
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / adjustedDuration);
+    const point = tempPath.getPointAtLength(progress * totalLength);
+    packet.setAttribute("transform", `translate(${point.x}, ${point.y})`);
+
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      tempPath.remove();
+      if (callback) callback();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// Play Step by Step
+function playFlow(key) {
+  resetFlow();
+  running = true;
+  currentFlowKey = key;
+  const flow = flows[key];
+  $("flow-title").textContent = flow.title;
+  $("step-badge").textContent = `Step 1 of ${flow.steps.length}`;
+  $("step-badge").className = "rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700";
+
+  // Build step pills
+  $("flow-steps").innerHTML = "";
+  flow.steps.forEach((s, idx) => {
+    const pill = document.createElement("button");
+    pill.id = `pill-step-${idx}`;
+    pill.className = "rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 transition";
+    pill.textContent = `${idx + 1}. ${nodeSpecs[s.node].title.split(" ")[0]}`;
+    pill.onclick = () => {
+      selectNode(s.node);
+    };
+    $("flow-steps").appendChild(pill);
+  });
+
+  executeStep(0);
+}
+
+function executeStep(idx) {
+  if (!running || !currentFlowKey) return;
+  const flow = flows[currentFlowKey];
+  if (idx >= flow.steps.length) {
+    // Finished
+    running = false;
+    $("step-badge").textContent = "Completed ✓";
+    $("step-badge").className = "rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700";
+    $("flow-narrative").textContent = "Simulation finished! " + flow.desc;
+    clearActiveWires();
+    return;
+  }
+
+  currentStepIdx = idx;
+  const cur = flow.steps[idx];
+
+  // Update UI & badge
+  $("step-badge").textContent = `Step ${idx + 1} of ${flow.steps.length}`;
+  $("flow-narrative").textContent = cur.text;
+  selectNode(cur.node);
+
+  // Update step pill highlights
+  flow.steps.forEach((_, i) => {
+    const el = $(`pill-step-${i}`);
+    if (el) {
+      el.className = i === idx
+        ? "rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm"
+        : "rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600";
+    }
+  });
+
+  // Highlight active node
+  document.querySelectorAll(".node").forEach(n => {
+    n.classList.toggle("node-active", n.dataset.node === cur.node);
+  });
+
+  // Activate wire
+  clearActiveWires();
+  if (cur.wire) {
+    const w = $(cur.wire);
+    if (w) w.classList.remove("hidden");
+  }
+
+  // Animate packet
+  const stepTime = 1200;
+  animatePacketAlong(cur.path, stepTime, () => {
+    const pauseDelay = 500 / animSpeed;
+    const t = setTimeout(() => {
+      executeStep(idx + 1);
+    }, pauseDelay);
+    animationTimeouts.push(t);
+  });
+}
+
+function pauseResumeFlow() {
+  if (!running && !paused) return;
+  if (!paused) {
+    paused = true;
+    running = false;
+    $("btn-pause").innerHTML = "<span>▶</span> Resume";
+  } else {
+    paused = false;
+    running = true;
+    $("btn-pause").innerHTML = "<span>⏸</span> Pause";
+    executeStep(currentStepIdx);
+  }
+}
+
+// --- Navigation Tabs Switcher ---
+function switchView(view) {
+  ["sim", "guide", "docker"].forEach(v => {
+    const tabBtn = $("tab-" + v);
+    const viewContainer = $("view-" + v);
+    if (tabBtn && viewContainer) {
+      if (v === view) {
+        tabBtn.className = "flex items-center gap-1.5 rounded-lg bg-blue-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-700 transition";
+        viewContainer.classList.remove("hidden");
+      } else {
+        tabBtn.className = "flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+        viewContainer.classList.add("hidden");
+      }
+    }
+  });
+}
+
+// --- Project Step-by-Step Guide Data ---
+const guideSteps = [
+  {
+    step: 1,
+    title: "Domain Setup & Essential DNS Records",
+    subtitle: "Prerequisite for deliverability",
+    svgIllustration: `
+      <svg viewBox="0 0 700 130" class="w-full max-h-32 select-none">
+        <rect x="10" y="10" width="150" height="100" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="85" y="42" text-anchor="middle" font-weight="bold" fill="#1e40af" font-size="14">Your Domain</text>
+        <text x="85" y="65" text-anchor="middle" fill="#64748b" font-size="11">example.com</text>
+        <text x="85" y="85" text-anchor="middle" fill="#3b82f6" font-size="10" font-family="monospace">DNS Host</text>
+
+        <path d="M165 60 H235" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+        
+        <!-- DNS Table Box -->
+        <rect x="245" y="10" width="445" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="260" y="32" font-size="11" font-weight="bold" fill="#0f172a">A Record: mail.example.com -> 192.0.2.1</text>
+        <text x="260" y="52" font-size="11" font-weight="bold" fill="#0369a1">MX Record: example.com -> mail.example.com (Priority 10)</text>
+        <text x="260" y="72" font-size="11" font-weight="bold" fill="#15803d">SPF (TXT): v=spf1 mx ip4:192.0.2.1 -all</text>
+        <text x="260" y="92" font-size="11" font-weight="bold" fill="#7e22ce">DMARC (TXT): v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com</text>
+      </svg>
+    `,
+    why: "Email servers across the world will reject any mail that lacks valid DNS authentication. Setting up A, MX, SPF, and DMARC upfront guarantees other mail providers recognize your server.",
+    commands: `# Check if your MX record resolves correctly:
+dig MX yourdomain.com +short
+
+# Verify your SPF record:
+dig TXT yourdomain.com +short | grep spf`,
+    configName: "DNS Management Console (Cloudflare, Namecheap, GoDaddy, etc.)",
+    instructions: [
+      "Point an <strong>A Record</strong> for <code class='mono bg-slate-100 px-1 py-0.5 rounded'>mail.yourdomain.com</code> to your server's Public IP.",
+      "Add an <strong>MX Record</strong> with host <code class='mono bg-slate-100 px-1 py-0.5 rounded'>@</code> and value <code class='mono bg-slate-100 px-1 py-0.5 rounded'>mail.yourdomain.com</code> with priority 10.",
+      "Create a <strong>TXT Record</strong> for SPF: <code class='mono bg-slate-100 px-1 py-0.5 rounded'>v=spf1 mx ip4:YOUR_SERVER_IP ~all</code>.",
+      "Set up a <strong>DMARC Record</strong> as TXT at <code class='mono bg-slate-100 px-1 py-0.5 rounded'>_dmarc.yourdomain.com</code>."
+    ]
+  },
+  {
+    step: 2,
+    title: "Server Hardening & Firewall (UFW)",
+    subtitle: "Prepare your Ubuntu 22.04 / 24.04 LTS instance",
+    svgIllustration: `
+      <svg viewBox="0 0 700 120" class="w-full max-h-32 select-none">
+        <rect x="20" y="15" width="160" height="90" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="100" y="45" text-anchor="middle" font-weight="bold" fill="#166534" font-size="13">Ubuntu Server</text>
+        <text x="100" y="65" text-anchor="middle" fill="#64748b" font-size="11">Linux 22.04 LTS</text>
+        <text x="100" y="85" text-anchor="middle" fill="#16a34a" font-size="10" font-family="monospace">Hostname: mail</text>
+
+        <path d="M185 60 H260" stroke="#16a34a" stroke-width="2"/>
+
+        <rect x="270" y="15" width="410" height="90" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="290" y="38" font-size="12" font-weight="bold" fill="#991b1b">UFW Firewall Open Ports:</text>
+        <text x="290" y="60" font-size="11" fill="#475569">22 (SSH) • 80/443 (HTTP/S) • 25 (SMTP Server-to-Server)</text>
+        <text x="290" y="80" font-size="11" fill="#475569">587 (SMTP Client Submission) • 143/993 (IMAP/IMAPS)</text>
+      </svg>
+    `,
+    why: "Mail servers require specific ports open for email transport while keeping the operating system secure with an active firewall.",
+    commands: `# 1. Update system packages
+sudo apt update && sudo apt upgrade -y
+
+# 2. Set the fully qualified domain name (FQDN)
+sudo hostnamectl set-hostname mail.yourdomain.com
+
+# 3. Configure UFW firewall
+sudo ufw allow 22/tcp      # SSH
+sudo ufw allow 80/tcp      # HTTP (Certbot)
+sudo ufw allow 443/tcp     # HTTPS (Webmail)
+sudo ufw allow 25/tcp      # SMTP incoming
+sudo ufw allow 587/tcp     # SMTP submission
+sudo ufw allow 143/tcp     # IMAP StartTLS
+sudo ufw allow 993/tcp     # IMAPS SSL
+sudo ufw enable`,
+    configName: "/etc/hosts & /etc/hostname",
+    instructions: [
+      "Ensure your <code class='mono bg-slate-100 px-1 py-0.5 rounded'>/etc/hosts</code> contains: <code class='mono bg-slate-100 px-1 py-0.5 rounded'>YOUR_IP mail.yourdomain.com mail</code>.",
+      "Check with your cloud VPS provider that outbound Port 25 is not blocked on your account.",
+      "Enable UFW and confirm with <code class='mono bg-slate-100 px-1 py-0.5 rounded'>sudo ufw status</code>."
+    ]
+  },
+  {
+    step: 3,
+    title: "Install & Configure Postfix (SMTP MTA)",
+    subtitle: "Handles outgoing mail routing and incoming message intake",
+    svgIllustration: `
+      <svg viewBox="0 0 700 120" class="w-full max-h-32 select-none">
+        <rect x="30" y="15" width="200" height="90" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="130" y="45" text-anchor="middle" font-weight="bold" fill="#6b21a8" font-size="14">Postfix Service</text>
+        <text x="130" y="65" text-anchor="middle" fill="#64748b" font-size="11">/etc/postfix/main.cf</text>
+        <text x="130" y="85" text-anchor="middle" fill="#7c3aed" font-size="10" font-family="monospace">smtpd + qmgr + smtp</text>
+
+        <path d="M235 60 H340" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+
+        <rect x="350" y="15" width="320" height="90" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="370" y="40" font-size="12" font-weight="bold" fill="#1e293b">Key Postfix Actions:</text>
+        <text x="370" y="62" font-size="11" fill="#475569">✓ Accepts mail on Port 587 with SASL Auth</text>
+        <text x="370" y="82" font-size="11" fill="#475569">✓ Queues & delivers to external MX via Port 25</text>
+      </svg>
+    `,
+    why: "Postfix is the Mail Transfer Agent (MTA). It sends email to other mail servers and receives incoming email from the internet.",
+    commands: `# Install Postfix & Mailutils
+sudo DEBIAN_FRONTEND=noninteractive apt install -y postfix mailutils
+
+# Configure Postfix parameters
+sudo postconf -e "myhostname = mail.yourdomain.com"
+sudo postconf -e "mydestination = localhost.$mydomain, localhost, $myhostname"
+sudo postconf -e "home_mailbox = Maildir/"
+sudo postconf -e "smtpd_sasl_type = dovecot"
+sudo postconf -e "smtpd_sasl_path = private/auth"
+sudo postconf -e "smtpd_sasl_auth_enable = yes"
+
+# Restart Postfix
+sudo systemctl restart postfix`,
+    configName: "/etc/postfix/main.cf",
+    instructions: [
+      "Choose <strong>Internet Site</strong> when prompted during installation.",
+      "Configure SASL authentication so users must log in before sending mail, preventing open relaying.",
+      "Set <code class='mono bg-slate-100 px-1 py-0.5 rounded'>home_mailbox = Maildir/</code> so incoming mail drops directly into the user's Maildir directory."
+    ]
+  },
+  {
+    step: 4,
+    title: "Install & Configure Dovecot (IMAP & SASL)",
+    subtitle: "Allows Roundcube to view mailboxes and manages user authentication",
+    svgIllustration: `
+      <svg viewBox="0 0 700 120" class="w-full max-h-32 select-none">
+        <rect x="30" y="15" width="200" height="90" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="130" y="45" text-anchor="middle" font-weight="bold" fill="#0e7490" font-size="14">Dovecot IMAP</text>
+        <text x="130" y="65" text-anchor="middle" fill="#64748b" font-size="11">Ports 143 & 993</text>
+        <text x="130" y="85" text-anchor="middle" fill="#0891b2" font-size="10" font-family="monospace">Maildir Storage Access</text>
+
+        <path d="M235 60 H340" stroke="#0891b2" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+        <rect x="350" y="15" width="320" height="90" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="370" y="40" font-size="12" font-weight="bold" fill="#1e293b">Dovecot Responsibilities:</text>
+        <text x="370" y="62" font-size="11" fill="#475569">✓ Serves IMAP requests for Roundcube</text>
+        <text x="370" y="82" font-size="11" fill="#475569">✓ Supplies SASL authentication to Postfix</text>
+      </svg>
+    `,
+    why: "Dovecot is the Mail Delivery Agent (MDA). It indexes folders, manages read/unread state, and lets the webmail client fetch messages.",
+    commands: `# Install Dovecot Core and IMAP daemon
+sudo apt install -y dovecot-core dovecot-imapd
+
+# Configure Maildir location in /etc/dovecot/conf.d/10-mail.conf:
+# mail_location = maildir:~/Maildir
+
+# Enable SASL Auth socket for Postfix in /etc/dovecot/conf.d/10-master.conf:
+# unix_listener /var/spool/postfix/private/auth {
+#   mode = 0660
+#   user = postfix
+#   group = postfix
+# }
+
+# Restart Dovecot
+sudo systemctl restart dovecot`,
+    configName: "/etc/dovecot/conf.d/10-mail.conf & 10-master.conf",
+    instructions: [
+      "Set <code class='mono bg-slate-100 px-1 py-0.5 rounded'>mail_location = maildir:~/Maildir</code> so Dovecot uses Maildir format.",
+      "Expose the private auth socket in <code class='mono bg-slate-100 px-1 py-0.5 rounded'>10-master.conf</code> so Postfix can authenticate users.",
+      "Verify with <code class='mono bg-slate-100 px-1 py-0.5 rounded'>sudo doveadm user *</code>."
+    ]
+  },
+  {
+    step: 5,
+    title: "Install Roundcube Webmail & Database",
+    subtitle: "The responsive web interface for users to sign in, read, and write emails",
+    svgIllustration: `
+      <svg viewBox="0 0 700 120" class="w-full max-h-32 select-none">
+        <rect x="30" y="15" width="200" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="130" y="45" text-anchor="middle" font-weight="bold" fill="#3730a3" font-size="14">Roundcube Webmail</text>
+        <text x="130" y="65" text-anchor="middle" fill="#64748b" font-size="11">PHP 8.2 + MariaDB</text>
+        <text x="130" y="85" text-anchor="middle" fill="#4f46e5" font-size="10" font-family="monospace">/var/www/roundcube</text>
+
+        <path d="M235 60 H340" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+        <rect x="350" y="15" width="320" height="90" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="370" y="40" font-size="12" font-weight="bold" fill="#1e293b">Webmail Features:</text>
+        <text x="370" y="62" font-size="11" fill="#475569">✓ Beautiful Responsive Elastic Skin</text>
+        <text x="370" y="82" font-size="11" fill="#475569">✓ Address Books, Spell Check, Rich Text</text>
+      </svg>
+    `,
+    why: "Roundcube provides the polished graphical web interface so users can check their email from any computer or phone without installing an email client app.",
+    commands: `# Install PHP runtime & MariaDB
+sudo apt install -y php-fpm php-mysql php-intl php-curl php-mbstring php-xml php-zip mariadb-server
+
+# Download Roundcube complete package
+cd /tmp
+wget https://github.com/roundcube/roundcubemail/releases/download/1.6.6/roundcubemail-1.6.6-complete.tar.gz
+tar -xvzf roundcubemail-1.6.6-complete.tar.gz
+sudo mv roundcubemail-1.6.6 /var/www/roundcube
+sudo chown -R www-data:www-data /var/www/roundcube/temp /var/www/roundcube/logs`,
+    configName: "/var/www/roundcube/config/config.inc.php",
+    instructions: [
+      "Create a MariaDB database: <code class='mono bg-slate-100 px-1 py-0.5 rounded'>CREATE DATABASE roundcube;</code>.",
+      "Import Roundcube initial database schema: <code class='mono bg-slate-100 px-1 py-0.5 rounded'>mysql roundcube < /var/www/roundcube/SQL/mysql.initial.sql</code>.",
+      "Configure database credentials and default IMAP/SMTP hosts (<code class='mono bg-slate-100 px-1 py-0.5 rounded'>localhost</code>) in <code class='mono bg-slate-100 px-1 py-0.5 rounded'>config.inc.php</code>."
+    ]
+  },
+  {
+    step: 6,
+    title: "Nginx Web Server & Let's Encrypt SSL",
+    subtitle: "Encrypted HTTPS reverse proxy and production security",
+    svgIllustration: `
+      <svg viewBox="0 0 700 120" class="w-full max-h-32 select-none">
+        <rect x="30" y="15" width="200" height="90" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="130" y="45" text-anchor="middle" font-weight="bold" fill="#15803d" font-size="14">Nginx + Certbot</text>
+        <text x="130" y="65" text-anchor="middle" fill="#64748b" font-size="11">Let's Encrypt SSL</text>
+        <text x="130" y="85" text-anchor="middle" fill="#16a34a" font-size="10" font-family="monospace">HTTPS Port 443</text>
+
+        <path d="M235 60 H340" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+        <rect x="350" y="15" width="320" height="90" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="370" y="40" font-size="12" font-weight="bold" fill="#1e293b">Production Deliverables:</text>
+        <text x="370" y="62" font-size="11" fill="#475569">✓ Automatic HTTP to HTTPS Redirection</text>
+        <text x="370" y="82" font-size="11" fill="#475569">✓ Auto-renewing Free SSL Certificates</text>
+      </svg>
+    `,
+    why: "HTTPS is strictly required. Browsers block non-secure logins, and plain HTTP would expose passwords in cleartext over the network.",
+    commands: `# Install Nginx & Certbot
+sudo apt install -y nginx certbot python3-certbot-nginx
+
+# Obtain free SSL Certificate for your mail domain
+sudo certbot --nginx -d mail.yourdomain.com
+
+# Test auto-renewal
+sudo certbot renew --dry-run`,
+    configName: "/etc/nginx/sites-available/roundcube",
+    instructions: [
+      "Point Nginx <code class='mono bg-slate-100 px-1 py-0.5 rounded'>root</code> to <code class='mono bg-slate-100 px-1 py-0.5 rounded'>/var/www/roundcube</code>.",
+      "Pass PHP scripts to <code class='mono bg-slate-100 px-1 py-0.5 rounded'>fastcgi_pass unix:/run/php/php8.2-fpm.sock</code>.",
+      "Run Certbot to automatically configure SSL certificates and auto-renewal cron."
+    ]
+  }
+];
+
+function showStep(num) {
+  // Update buttons
+  document.querySelectorAll(".step-nav-btn").forEach((btn, idx) => {
+    const isCur = (idx + 1) === num;
+    btn.className = isCur
+      ? "step-nav-btn rounded-xl border-2 border-blue-600 bg-blue-50 p-3 text-left transition shadow-sm"
+      : "step-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition";
+  });
+
+  const s = guideSteps.find(g => g.step === num) || guideSteps[0];
+  const box = $("step-content-box");
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="rounded bg-blue-600 px-2 py-0.5 text-xs font-black text-white">STEP 0${s.step}</span>
+          <span class="text-xs font-bold text-slate-500 uppercase">${s.subtitle}</span>
+        </div>
+        <h3 class="mt-1 text-xl font-extrabold text-slate-900">${s.title}</h3>
+      </div>
+    </div>
+
+    <!-- Animated Step Illustration -->
+    <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3 shadow-inner">
+      ${s.svgIllustration}
+    </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      <!-- Why & Instructions -->
+      <div class="space-y-3">
+        <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-blue-700">Why this step is critical:</h4>
+          <p class="mt-1.5 text-xs text-slate-700 leading-relaxed">${s.why}</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Action items:</h4>
+          <ul class="mt-2 space-y-2 text-xs text-slate-700">
+            ${s.instructions.map(inst => `<li class="flex gap-2"><span class="text-blue-600 font-bold">•</span><span>${inst}</span></li>`).join("")}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Commands & Config Snippets -->
+      <div class="space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono text-slate-400">Terminal Commands</span>
+            <span class="text-[10px] text-blue-400 font-mono">bash / root</span>
+          </div>
+          <pre class="mono mt-2 overflow-x-auto text-xs text-emerald-300 leading-relaxed">${s.commands}</pre>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-500">
+          <span class="font-bold text-slate-700">Primary Config File:</span> <code class="mono text-[11px] font-semibold text-blue-700">${s.configName}</code>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copyDockerYaml() {
+  const code = $("docker-code").innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = $("copy-btn");
+    btn.textContent = "Copied! ✓";
+    btn.className = "rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition";
+    setTimeout(() => {
+      btn.textContent = "Copy YAML";
+      btn.className = "rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 transition";
+    }, 2000);
+  });
+}
+
+// Initialize on Load
+window.addEventListener("DOMContentLoaded", () => {
+  selectNode("browser");
+  showStep(1);
+});
+</script>
+</body>
+</html>
