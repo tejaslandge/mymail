@@ -84,10 +84,13 @@
         <span>🧰</span> Services & Tools
       </button>
       <button onclick="switchView('prod')" id="tab-prod" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-        <span>🚀</span> 0 to Production
+        <span>🚀</span> Zero to Hero
       </button>
       <button onclick="switchView('guide')" id="tab-guide" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
         <span>📖</span> Build Guide
+      </button>
+      <button onclick="switchView('lab')" id="tab-lab" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>🩺</span> DNS & Debug Lab
       </button>
       <button onclick="switchView('docker')" id="tab-docker" class="hidden md:flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
         <span>🐳</span> Docker
@@ -848,6 +851,157 @@ volumes:
     </section>
   </div>
 
+  <!-- ========================================== -->
+  <!-- VIEW 6: DNS GENERATOR & ERROR DEBUG LAB    -->
+  <!-- ========================================== -->
+  <div id="view-lab" class="space-y-6 hidden">
+    <!-- Banner -->
+    <section class="rounded-2xl border border-rose-100 bg-gradient-to-r from-rose-50/70 via-amber-50/40 to-white p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-rose-700">
+        <span>🩺</span> Interactive Tools & Troubleshooting Lab
+      </div>
+      <h2 class="mt-2 text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">Live DNS Generator, Error Doctor & Readiness Checklist</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 max-w-3xl">
+        Yahan aap apna domain daal kar <strong>exact DNS records generate</strong> kar sakte hain, common mail errors ka <strong>instant solution</strong> dekh sakte hain, aur check kar sakte hain ki aapka server production ke liye ready hai ya nahi!
+      </p>
+    </section>
+
+    <!-- 1. Live DNS Record Generator -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🌐 Live DNS Record Generator</h3>
+          <p class="text-xs text-slate-500">Apna domain aur server IP daalein — exact copyable DNS records turant ban jayenge</p>
+        </div>
+        <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">Auto-Updates Live</span>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Your Domain Name (e.g. mycompany.com)</label>
+          <input id="dns-domain-input" type="text" value="yourdomain.com" oninput="generateDnsRecords()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Your VPS Public IPv4 Address</label>
+          <input id="dns-ip-input" type="text" value="203.0.113.45" oninput="generateDnsRecords()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-blue-500 focus:outline-none">
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-extrabold">
+            <tr>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3">Host / Name</th>
+              <th class="px-4 py-3">Value / Target</th>
+              <th class="px-4 py-3">Why Needed?</th>
+            </tr>
+          </thead>
+          <tbody id="dns-table-body" class="divide-y divide-slate-100 bg-white font-mono text-[11px]">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Error Doctor (Troubleshooter) -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🐛 Error Doctor — Kya Problem Aa Rahi Hai?</h3>
+        <p class="text-xs text-slate-500">Kisi bhi common error par click karein aur jaanein kaunsi service kharab hai aur fix kaise karein</p>
+      </div>
+
+      <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <button onclick="showErrorFix('spam')" id="err-btn-spam" class="err-nav-btn rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-left transition">
+          <div class="text-xs font-extrabold text-rose-900">1. Emails Gmail ke Spam me ja rahe hain</div>
+          <div class="text-[10px] text-rose-700 mt-0.5">SPF / DKIM / PTR Issue</div>
+        </button>
+
+        <button onclick="showErrorFix('imap')" id="err-btn-imap" class="err-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-xs font-extrabold text-slate-900">2. Connection to storage server failed</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Roundcube ➔ Dovecot IMAP</div>
+        </button>
+
+        <button onclick="showErrorFix('port25')" id="err-btn-port25" class="err-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-xs font-extrabold text-slate-900">3. Mail queue me atka hai (Connection timed out)</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Cloud VPS Port 25 Block</div>
+        </button>
+
+        <button onclick="showErrorFix('502')" id="err-btn-502" class="err-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-xs font-extrabold text-slate-900">4. Browser me 502 Bad Gateway aa raha hai</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Nginx ➔ PHP-FPM / Container</div>
+        </button>
+
+        <button onclick="showErrorFix('auth')" id="err-btn-auth" class="err-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-xs font-extrabold text-slate-900">5. SMTP Error: Authentication Failed</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Postfix SASL / Dovecot Auth</div>
+        </button>
+
+        <button onclick="showErrorFix('db')" id="err-btn-db" class="err-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-xs font-extrabold text-slate-900">6. DATABASE ERROR: CONNECTION FAILED</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Roundcube ➔ MariaDB</div>
+        </button>
+      </div>
+
+      <div id="err-fix-box" class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Port Cheat-Sheet & Production Checklist -->
+    <section class="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+      <!-- Port Cheat Sheet -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 class="text-base font-extrabold text-slate-900">🔌 Mail Server Ports Cheat-Sheet</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Har port ka exact use ek nazar me</p>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500">
+              <tr>
+                <th class="px-3 py-2">Port</th>
+                <th class="px-3 py-2">Protocol</th>
+                <th class="px-3 py-2">Service</th>
+                <th class="px-3 py-2">Kaam</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs">
+              <tr><td class="px-3 py-2 font-mono font-bold text-purple-700">25</td><td class="px-3 py-2">SMTP</td><td class="px-3 py-2">Postfix</td><td class="px-3 py-2 text-slate-600">Server-to-Server mail transfer</td></tr>
+              <tr><td class="px-3 py-2 font-mono font-bold text-purple-700">587</td><td class="px-3 py-2">SMTP (STARTTLS)</td><td class="px-3 py-2">Postfix</td><td class="px-3 py-2 text-slate-600">Roundcube/Client mail bhejne ke liye</td></tr>
+              <tr><td class="px-3 py-2 font-mono font-bold text-cyan-700">143</td><td class="px-3 py-2">IMAP (STARTTLS)</td><td class="px-3 py-2">Dovecot</td><td class="px-3 py-2 text-slate-600">Inbox padhne ke liye (Local/TLS)</td></tr>
+              <tr><td class="px-3 py-2 font-mono font-bold text-cyan-700">993</td><td class="px-3 py-2">IMAPS (SSL)</td><td class="px-3 py-2">Dovecot</td><td class="px-3 py-2 text-slate-600">Mobile/Outlook se secure IMAP</td></tr>
+              <tr><td class="px-3 py-2 font-mono font-bold text-blue-700">80 / 443</td><td class="px-3 py-2">HTTP / HTTPS</td><td class="px-3 py-2">Nginx</td><td class="px-3 py-2 text-slate-600">Webmail browser access + Certbot</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Production Readiness Checklist -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">✅ Production Readiness Checklist</h3>
+            <span id="chk-percent" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700">0%</span>
+          </div>
+          <div class="mt-2 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div id="chk-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="mt-4 space-y-2.5 text-xs text-slate-700">
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="chk-item h-4 w-4 rounded accent-emerald-600"> <span>VPS par Port 25, 587, 993, 80, 443 open hain</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="chk-item h-4 w-4 rounded accent-emerald-600"> <span>DNS me A, MX, SPF aur DMARC records set hain</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="chk-item h-4 w-4 rounded accent-emerald-600"> <span>OpenDKIM key generate karke DNS me add kar di hai</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="chk-item h-4 w-4 rounded accent-emerald-600"> <span>VPS provider panel me Reverse DNS (PTR) set hai</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="chk-item h-4 w-4 rounded accent-emerald-600"> <span>Nginx + Certbot HTTPS SSL active hai</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="chk-item h-4 w-4 rounded accent-emerald-600"> <span>mail-tester.com par 9/10 ya 10/10 score aaya hai</span></label>
+          </div>
+        </div>
+        <p id="chk-status" class="mt-4 rounded-lg bg-slate-50 p-2.5 text-[11px] font-semibold text-slate-500">
+          Items tick karein apni live readiness check karne ke liye.
+        </p>
+      </div>
+    </section>
+  </div>
+
   <!-- Footer Info -->
   <footer class="border-t border-slate-200 pt-5 pb-8 text-center text-xs text-slate-400">
     <p>MyMail Architecture Lab & Guide • Interactive Vector SVG Animations • Pure Vanilla JS & Tailwind CSS</p>
@@ -1162,7 +1316,7 @@ function pauseResumeFlow() {
 
 // --- Navigation Tabs Switcher ---
 function switchView(view) {
-  ["sim", "tools", "prod", "guide", "docker"].forEach(v => {
+  ["sim", "tools", "prod", "guide", "lab", "docker"].forEach(v => {
     const tabBtn = $("tab-" + v);
     const viewContainer = $("view-" + v);
     if (tabBtn && viewContainer) {
@@ -2260,12 +2414,153 @@ function showProdPhase(num) {
   $("prod-code-pre").textContent = p.code;
 }
 
+// --- DNS Generator, Error Doctor & Checklist ---
+function generateDnsRecords() {
+  const domain = ($("dns-domain-input")?.value || "yourdomain.com").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const ip = ($("dns-ip-input")?.value || "203.0.113.45").trim();
+  const tbody = $("dns-table-body");
+  if (!tbody) return;
+
+  const rows = [
+    { type: "A", host: `mail.${domain}`, val: ip, why: "Mail server ka hostname IP se connect karta hai" },
+    { type: "MX", host: `@ (${domain})`, val: `10 mail.${domain}`, why: "Batata hai ki is domain ki emails kahan deliver hongi" },
+    { type: "TXT (SPF)", host: `@ (${domain})`, val: `v=spf1 mx ip4:${ip} ~all`, why: "Sirf aapke VPS IP ko mail bhejne ki permission deta hai" },
+    { type: "TXT (DMARC)", host: `_dmarc.${domain}`, val: `v=DMARC1; p=quarantine; rua=mailto:postmaster@${domain}`, why: "Fake/spoofed emails ko block karne ka rule" },
+    { type: "PTR (rDNS)", host: `${ip} (VPS Panel)`, val: `mail.${domain}`, why: "IP se domain reverse lookup (Gmail ke liye zaroori)" }
+  ];
+
+  tbody.innerHTML = rows.map(r => `
+    <tr class="hover:bg-slate-50">
+      <td class="px-4 py-3 font-extrabold text-blue-700">${r.type}</td>
+      <td class="px-4 py-3 text-slate-800">${r.host}</td>
+      <td class="px-4 py-3 font-bold text-emerald-700 select-all">${r.val}</td>
+      <td class="px-4 py-3 font-sans text-slate-500">${r.why}</td>
+    </tr>
+  `).join("");
+}
+
+const errorFixes = {
+  spam: {
+    title: "Emails Gmail / Outlook ke Spam Folder me ja rahe hain",
+    culprit: "DNS (SPF / DKIM / DMARC / PTR) ya OpenDKIM",
+    cause: "Gmail jaise providers un servers par bharosa nahi karte jinke paas cryptographic DKIM signature, valid SPF record, ya Reverse DNS (PTR) na ho.",
+    fix: `# 1. Check karein DKIM key sahi se lagi hai ya nahi:
+docker exec -it mymail_server setup config dkim
+# (Iske baad mail._domainkey TXT record DNS me dalein)
+
+# 2. Check karein PTR (Reverse DNS):
+dig -x YOUR_VPS_IP +short   # Output 'mail.yourdomain.com.' aana chahiye
+
+# 3. Free test karein: https://www.mail-tester.com par ek email bhej kar score dekhein.`
+  },
+  imap: {
+    title: "Roundcube Error: Connection to storage server failed",
+    culprit: "Dovecot (IMAP Service) ya Roundcube Config",
+    cause: "Roundcube backend me Dovecot ke Port 143/993 se connect nahi ho pa raha. Ya toh Dovecot band hai, ya SSL verify fail ho raha hai.",
+    fix: `# 1. Check karein mailserver container / dovecot chal raha hai:
+docker compose ps
+# (Ya native Ubuntu par): sudo systemctl status dovecot
+
+# 2. Roundcube config me host check karein:
+# ROUNDCUBEMAIL_DEFAULT_HOST=mailserver (Docker me) ya 'localhost' (Native me)
+# Local test me custom.inc.php me verify_peer => false hona chahiye.`
+  },
+  port25: {
+    title: "Emails Queue me atke hain (Connection timed out on port 25)",
+    culprit: "Cloud Provider Firewall (AWS / DigitalOcean / Azure)",
+    cause: "Lagbhag sabhi cloud VPS providers spam rokne ke liye outbound Port 25 default me block rakhte hain. Isliye Postfix Gmail se connect nahi ho pata.",
+    fix: `# 1. Test karein Port 25 open hai ya nahi:
+telnet gmail-smtp-in.l.google.com 25
+
+# 2. Agar timeout aaye:
+# Option A: Apne VPS provider ko support ticket bhej kar Port 25 unblock karwayein.
+# Option B: Postfix me SMTP Relay (Amazon SES / Brevo / Postmark) Port 587 par use karein.`
+  },
+  "502": {
+    title: "Browser me 502 Bad Gateway Error dikh raha hai",
+    culprit: "Nginx Reverse Proxy ➔ PHP-FPM / Roundcube",
+    cause: "Nginx chal raha hai, lekin piche Roundcube container ya PHP-FPM socket band hai ya galat port par listen kar raha hai.",
+    fix: `# 1. Check karein Roundcube container chal raha hai:
+docker ps | grep mymail_webmail
+
+# 2. Nginx error log dekhein exact reason ke liye:
+sudo tail -n 30 /var/log/nginx/error.log
+
+# 3. Native Ubuntu me PHP-FPM socket restart karein:
+sudo systemctl restart php8.2-fpm nginx`
+  },
+  auth: {
+    title: "SMTP Error: Authentication Failed (Email Send Nahi Ho Raha)",
+    culprit: "Postfix SASL ➔ Dovecot Auth",
+    cause: "Roundcube galat username/password bhej raha hai ya Postfix aur Dovecot ke beech SASL authentication socket link nahi hai.",
+    fix: `# 1. Ensure user email account create ho chuka hai:
+docker exec -it mymail_server setup email list
+
+# 2. Roundcube me check karein:
+# ROUNDCUBEMAIL_SMTP_PORT=587
+# $config['smtp_user'] = '%u'; $config['smtp_pass'] = '%p';`
+  },
+  db: {
+    title: "DATABASE ERROR: CONNECTION FAILED in Roundcube",
+    culprit: "MariaDB Service / Wrong Credentials",
+    cause: "Roundcube MariaDB database se connect nahi ho pa raha — ya toh DB container abhi boot ho raha hai ya .env me password mismatch hai.",
+    fix: `# 1. MariaDB container status & logs check karein:
+docker logs mymail_db
+
+# 2. Verify karein .env me MYSQL_USER, MYSQL_PASSWORD aur ROUNDCUBEMAIL_DB_* exact match hain.`
+  }
+};
+
+function showErrorFix(key) {
+  document.querySelectorAll(".err-nav-btn").forEach(btn => {
+    const active = btn.id === `err-btn-${key}`;
+    btn.className = active
+      ? "err-nav-btn rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-left transition shadow-sm"
+      : "err-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition";
+  });
+
+  const e = errorFixes[key];
+  if (!e) return;
+
+  $("err-fix-box").innerHTML = `
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${e.title}</h4>
+        <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800">Culprit: ${e.culprit}</span>
+      </div>
+      <p class="text-xs text-slate-700 leading-relaxed"><strong>Reason:</strong> ${e.cause}</p>
+      <div class="rounded-xl bg-slate-900 p-3.5">
+        <div class="text-[10px] font-mono text-emerald-400 uppercase mb-1.5">Fix & Verification Commands:</div>
+        <pre id="err-fix-pre" class="mono overflow-x-auto text-xs text-cyan-300 leading-relaxed"></pre>
+      </div>
+    </div>
+  `;
+  $("err-fix-pre").textContent = e.fix;
+}
+
+function updateChecklist() {
+  const items = document.querySelectorAll(".chk-item");
+  const total = items.length;
+  const checked = [...items].filter(i => i.checked).length;
+  const pct = total ? Math.round((checked / total) * 100) : 0;
+  if ($("chk-percent")) $("chk-percent").textContent = pct + "%";
+  if ($("chk-bar")) $("chk-bar").style.width = pct + "%";
+  if ($("chk-status")) {
+    $("chk-status").textContent = pct === 100
+      ? "🎉 Badhai ho! Aapka Mail Server 100% Production Ready hai!"
+      : `${checked} of ${total} checks complete. Baaki steps finish karein.`;
+  }
+}
+
 // Initialize on Load
 window.addEventListener("DOMContentLoaded", () => {
   selectNode("browser");
   showStep(1);
   showTool("nginx");
   showProdPhase(1);
+  generateDnsRecords();
+  showErrorFix("spam");
+  updateChecklist();
 });
 </script>
 </body>
