@@ -76,15 +76,18 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="flex items-center gap-1.5 sm:gap-2">
-      <button onclick="switchView('sim')" id="tab-sim" class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-700 transition">
+    <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <button onclick="switchView('sim')" id="tab-sim" class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs sm:text-sm font-bold text-blue-700 transition">
         <span>⚡</span> Architecture Simulator
       </button>
-      <button onclick="switchView('guide')" id="tab-guide" class="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-        <span>📖</span> Step-by-Step Build Guide
+      <button onclick="switchView('tools')" id="tab-tools" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>🧰</span> Services & Tools
       </button>
-      <button onclick="switchView('docker')" id="tab-docker" class="hidden md:flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-        <span>🐳</span> Docker Quickstart
+      <button onclick="switchView('guide')" id="tab-guide" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>📖</span> Build Guide
+      </button>
+      <button onclick="switchView('docker')" id="tab-docker" class="hidden md:flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <span>🐳</span> Docker
       </button>
     </nav>
   </div>
@@ -677,6 +680,79 @@ volumes:
     </div>
   </div>
 
+  <!-- ========================================== -->
+  <!-- VIEW 4: SERVICES & TOOLS DEEP DIVE         -->
+  <!-- ========================================== -->
+  <div id="view-tools" class="space-y-6 hidden">
+    <!-- Header Banner -->
+    <section class="rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50/70 via-teal-50/40 to-white p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+        <span>🧰</span> Deep-Dive Into Every Tool & Service
+      </div>
+      <h2 class="mt-2 text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">Kaunsi Service Kaise Work Karti Hai & Project Me Role</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 max-w-3xl">
+        Select any tool or service below to see its <strong>live animated internal workflow (SVG)</strong>, understand <strong>how it works in our MyMail project</strong>, check what breaks if it stops, and follow its <strong>step-by-step setup guide</strong>.
+      </p>
+    </section>
+
+    <!-- Tool Selector Grid -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Select a Service / Tool to Inspect</h3>
+        <span class="text-xs text-slate-400">7 Core Components</span>
+      </div>
+
+      <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        <button onclick="showTool('nginx')" id="tool-btn-nginx" class="tool-nav-btn rounded-xl border-2 border-emerald-600 bg-emerald-50 p-3 text-left transition shadow-sm">
+          <div class="text-lg">🛡️</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">Nginx</div>
+          <div class="text-[10px] text-emerald-700 font-semibold">Web Proxy</div>
+        </button>
+
+        <button onclick="showTool('roundcube')" id="tool-btn-roundcube" class="tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-lg">🖥️</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">Roundcube</div>
+          <div class="text-[10px] text-slate-500 font-semibold">Webmail UI</div>
+        </button>
+
+        <button onclick="showTool('postfix')" id="tool-btn-postfix" class="tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-lg">🚀</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">Postfix</div>
+          <div class="text-[10px] text-slate-500 font-semibold">SMTP MTA</div>
+        </button>
+
+        <button onclick="showTool('dovecot')" id="tool-btn-dovecot" class="tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-lg">📥</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">Dovecot</div>
+          <div class="text-[10px] text-slate-500 font-semibold">IMAP & Auth</div>
+        </button>
+
+        <button onclick="showTool('mariadb')" id="tool-btn-mariadb" class="tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-lg">🗄️</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">MariaDB</div>
+          <div class="text-[10px] text-slate-500 font-semibold">Database</div>
+        </button>
+
+        <button onclick="showTool('opendkim')" id="tool-btn-opendkim" class="tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-lg">🔏</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">OpenDKIM</div>
+          <div class="text-[10px] text-slate-500 font-semibold">Anti-Spam</div>
+        </button>
+
+        <button onclick="showTool('certbot')" id="tool-btn-certbot" class="tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition">
+          <div class="text-lg">🔐</div>
+          <div class="mt-1 text-xs font-extrabold text-slate-900">Certbot</div>
+          <div class="text-[10px] text-slate-500 font-semibold">SSL / TLS</div>
+        </button>
+      </div>
+
+      <!-- Dynamic Tool Detail Container -->
+      <div id="tool-detail-box" class="mt-6">
+        <!-- Populated by JavaScript -->
+      </div>
+    </section>
+  </div>
+
   <!-- Footer Info -->
   <footer class="border-t border-slate-200 pt-5 pb-8 text-center text-xs text-slate-400">
     <p>MyMail Architecture Lab & Guide • Interactive Vector SVG Animations • Pure Vanilla JS & Tailwind CSS</p>
@@ -991,15 +1067,15 @@ function pauseResumeFlow() {
 
 // --- Navigation Tabs Switcher ---
 function switchView(view) {
-  ["sim", "guide", "docker"].forEach(v => {
+  ["sim", "tools", "guide", "docker"].forEach(v => {
     const tabBtn = $("tab-" + v);
     const viewContainer = $("view-" + v);
     if (tabBtn && viewContainer) {
       if (v === view) {
-        tabBtn.className = "flex items-center gap-1.5 rounded-lg bg-blue-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-700 transition";
+        tabBtn.className = "flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs sm:text-sm font-bold text-blue-700 transition";
         viewContainer.classList.remove("hidden");
       } else {
-        tabBtn.className = "flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+        tabBtn.className = "flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
         viewContainer.classList.add("hidden");
       }
     }
@@ -1315,10 +1391,462 @@ function copyDockerYaml() {
   });
 }
 
+// --- Services & Tools Deep Dive Data ---
+const toolsData = {
+  nginx: {
+    name: "Nginx (Web Server & Reverse Proxy)",
+    badge: "Frontend Gatekeeper • Ports 80 / 443",
+    color: "emerald",
+    howItWorks: "Nginx acts as the front door of our webmail. When a user opens mail.yourdomain.com, Nginx receives the encrypted HTTPS request, decrypts SSL/TLS using Certbot certificates, serves static files (images, CSS, JS) instantly, and forwards dynamic PHP requests to PHP-FPM via FastCGI socket.",
+    roleInProject: "Apne MyMail project me Nginx user ke Browser aur Roundcube (PHP) ke beech bridge ka kaam karta hai. Ye direct server files ko protect karta hai, HTTP ko HTTPS par redirect karta hai, aur fast caching provide karta hai.",
+    ifDown: "Agar Nginx band ho jaye, toh users browser me webmail UI open nahi kar payenge (502/Connection Refused error aayega). Halanki background me Postfix/Dovecot email receive aur send karte rahenge.",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <!-- Browser -->
+        <rect x="20" y="45" width="130" height="90" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="85" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Browser</text>
+        <text x="85" y="98" text-anchor="middle" font-size="10" fill="#64748b">HTTPS Request</text>
+        <text x="85" y="114" text-anchor="middle" font-size="9" font-family="monospace" fill="#2563eb">Port 443</text>
+
+        <!-- Wire 1 -->
+        <path id="ng-p1" d="M150 90 H270" class="wire-base wire-active" stroke="#10b981"/>
+        <text x="210" y="78" text-anchor="middle" font-size="10" font-weight="bold" fill="#059669">Encrypted TLS</text>
+        <circle r="5" fill="#10b981">
+          <animateMotion dur="1.4s" repeatCount="indefinite" path="M150 90 H270"/>
+        </circle>
+
+        <!-- Nginx -->
+        <rect x="270" y="30" width="180" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="360" y="58" text-anchor="middle" font-size="15" font-weight="bold" fill="#065f46">Nginx Proxy</text>
+        <rect x="288" y="70" width="144" height="26" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+        <text x="360" y="87" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">1. SSL/TLS Decrypt</text>
+        <rect x="288" y="104" width="144" height="26" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+        <text x="360" y="121" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">2. Route Static vs PHP</text>
+
+        <!-- Wire 2 (Top: Static) -->
+        <path d="M450 65 H590" class="wire-base wire-active" stroke="#64748b"/>
+        <text x="520" y="55" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">CSS / JS / Icons</text>
+        <circle r="4" fill="#64748b">
+          <animateMotion dur="1.6s" repeatCount="indefinite" path="M450 65 H590"/>
+        </circle>
+        <rect x="590" y="35" width="200" height="52" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="690" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Static Files</text>
+        <text x="690" y="74" text-anchor="middle" font-size="9" fill="#64748b">Served Directly (Super Fast)</text>
+
+        <!-- Wire 3 (Bottom: PHP-FPM) -->
+        <path d="M450 115 H590" class="wire-base wire-active" stroke="#4f46e5"/>
+        <text x="520" y="105" text-anchor="middle" font-size="10" font-weight="bold" fill="#4338ca">FastCGI Socket</text>
+        <circle r="5" fill="#4f46e5">
+          <animateMotion dur="1.4s" repeatCount="indefinite" path="M450 115 H590"/>
+        </circle>
+        <rect x="590" y="96" width="200" height="58" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+        <text x="690" y="120" text-anchor="middle" font-size="12" font-weight="bold" fill="#3730a3">PHP-FPM ➔ Roundcube</text>
+        <text x="690" y="138" text-anchor="middle" font-size="9" font-family="monospace" fill="#4f46e5">/run/php/php8.2-fpm.sock</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Install Nginx: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo apt install -y nginx</code>",
+      "Create site config: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>/etc/nginx/sites-available/roundcube.conf</code>",
+      "Test syntax: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo nginx -t</code> & reload <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo systemctl reload nginx</code>"
+    ],
+    commands: `server {
+    listen 80;
+    server_name mail.yourdomain.com;
+    root /var/www/roundcube;
+    index index.php;
+
+    location ~ \\.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+    }
+}`
+  },
+
+  roundcube: {
+    name: "Roundcube (Webmail Application)",
+    badge: "PHP Web Interface • IMAP/SMTP Client",
+    color: "indigo",
+    howItWorks: "Roundcube is a browser-based IMAP client written in PHP. When you log in or click Inbox, Roundcube opens a session in MariaDB, connects to Dovecot via IMAP to read your emails, and renders a clean web UI. When you click Send, it passes the email to Postfix via SMTP.",
+    roleInProject: "Apne MyMail project ka main User Interface (UI) Roundcube hi hai. User jo Inbox, Sent, Compose, Contacts aur Settings dekhta hai, woh sab Roundcube generate karta hai. Ye khud email store nahi karta.",
+    ifDown: "Agar Roundcube crash ho jaye, toh web browser se mail check nahi hoga, lekin aapke saare emails Dovecot storage me 100% safe rahenge aur Thunderbird/Outlook jaise apps se access kiye ja sakte hain.",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <!-- Nginx/PHP -->
+        <rect x="20" y="45" width="140" height="90" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+        <text x="90" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">Nginx / PHP</text>
+        <text x="90" y="100" text-anchor="middle" font-size="10" fill="#64748b">User Action</text>
+
+        <path d="M160 90 H270" class="wire-base wire-active" stroke="#4f46e5"/>
+        <circle r="5" fill="#4f46e5"><animateMotion dur="1.3s" repeatCount="indefinite" path="M160 90 H270"/></circle>
+
+        <!-- Roundcube Core -->
+        <rect x="270" y="30" width="200" height="120" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/>
+        <text x="370" y="58" text-anchor="middle" font-size="15" font-weight="bold" fill="#312e81">Roundcube Engine</text>
+        <text x="370" y="78" text-anchor="middle" font-size="10" fill="#4f46e5">PHP Templates + Plugins</text>
+        <rect x="290" y="92" width="160" height="42" rx="8" fill="#ffffff" stroke="#c7d2fe"/>
+        <text x="370" y="110" text-anchor="middle" font-size="10" font-weight="bold" fill="#3730a3">Connects 3 Services:</text>
+        <text x="370" y="125" text-anchor="middle" font-size="9" fill="#64748b">DB + IMAP + SMTP</text>
+
+        <!-- 3 Output Branches -->
+        <path d="M470 50 H600" class="wire-base wire-active" stroke="#0891b2"/>
+        <circle r="4" fill="#0891b2"><animateMotion dur="1.4s" repeatCount="indefinite" path="M470 50 H600"/></circle>
+        <rect x="600" y="25" width="190" height="42" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="695" y="44" text-anchor="middle" font-size="11" font-weight="bold" fill="#0e7490">Dovecot (Port 143/993)</text>
+        <text x="695" y="58" text-anchor="middle" font-size="9" fill="#64748b">Read Inbox & Folders</text>
+
+        <path d="M470 90 H600" class="wire-base wire-active" stroke="#7c3aed"/>
+        <circle r="4" fill="#7c3aed"><animateMotion dur="1.6s" repeatCount="indefinite" path="M470 90 H600"/></circle>
+        <rect x="600" y="72" width="190" height="42" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="695" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">Postfix (Port 587)</text>
+        <text x="695" y="105" text-anchor="middle" font-size="9" fill="#64748b">Send Outgoing Emails</text>
+
+        <path d="M470 130 H600" class="wire-base wire-active" stroke="#d97706"/>
+        <circle r="4" fill="#d97706"><animateMotion dur="1.8s" repeatCount="indefinite" path="M470 130 H600"/></circle>
+        <rect x="600" y="119" width="190" height="42" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+        <text x="695" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">MariaDB (Port 3306)</text>
+        <text x="695" y="152" text-anchor="middle" font-size="9" fill="#64748b">Sessions & Address Book</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Download Roundcube 1.6+ complete tarball to <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>/var/www/roundcube</code>",
+      "Import <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>SQL/mysql.initial.sql</code> into MariaDB",
+      "Configure IMAP, SMTP, and DB DSN inside <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>config/config.inc.php</code>"
+    ],
+    commands: `$config['db_dsnw'] = 'mysql://rcuser:pass@localhost/roundcube';
+$config['imap_host'] = 'localhost:143';
+$config['smtp_host'] = 'localhost:587';
+$config['smtp_user'] = '%u';
+$config['smtp_pass'] = '%p';
+$config['skin'] = 'elastic';`
+  },
+
+  postfix: {
+    name: "Postfix (SMTP Mail Transfer Agent)",
+    badge: "Mail Router & Queue • Ports 25 / 587",
+    color: "purple",
+    howItWorks: "Postfix is the post-office sorting center. Outbound emails from Roundcube arrive on Port 587, get verified via Dovecot SASL authentication, enter the Postfix Spool Queue, get signed by OpenDKIM, look up the recipient's DNS MX record, and fly out via Port 25.",
+    roleInProject: "Apne project me email BHEJNE (Outbound) aur bahar se aane wale email RECEIVE karne (Inbound) ka saara kaam Postfix karta hai. Iske bina koi bhi email Gmail ya Outlook tak nahi pahunch sakta.",
+    ifDown: "Agar Postfix band ho jaye, toh naye emails na toh send honge aur na hi bahar se server par receive honge (Queue me atak jayenge).",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <!-- Input -->
+        <rect x="20" y="45" width="130" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="85" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#312e81">Roundcube</text>
+        <text x="85" y="98" text-anchor="middle" font-size="10" fill="#64748b">SMTP Auth (587)</text>
+
+        <path d="M150 90 H225" class="wire-base wire-active" stroke="#7c3aed"/>
+        <circle r="5" fill="#7c3aed"><animateMotion dur="1.2s" repeatCount="indefinite" path="M150 90 H225"/></circle>
+
+        <!-- Postfix Internal Pipeline -->
+        <rect x="225" y="22" width="380" height="136" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="415" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="#6b21a8">Postfix Internal Pipeline</text>
+
+        <rect x="240" y="58" width="95" height="82" rx="8" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="287" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">1. smtpd</text>
+        <text x="287" y="102" text-anchor="middle" font-size="9" fill="#64748b">SASL Check</text>
+        <text x="287" y="118" text-anchor="middle" font-size="9" fill="#64748b">& OpenDKIM</text>
+
+        <path d="M335 99 H365" stroke="#7c3aed" stroke-width="2"/>
+        <rect x="365" y="58" width="100" height="82" rx="8" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="415" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">2. qmgr</text>
+        <text x="415" y="102" text-anchor="middle" font-size="9" fill="#64748b">Spool Queue</text>
+        <text x="415" y="118" text-anchor="middle" font-size="9" fill="#64748b">/var/spool</text>
+
+        <path d="M465 99 H495" stroke="#7c3aed" stroke-width="2"/>
+        <rect x="495" y="58" width="95" height="82" rx="8" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="542" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">3. smtp</text>
+        <text x="542" y="102" text-anchor="middle" font-size="9" fill="#64748b">DNS MX</text>
+        <text x="542" y="118" text-anchor="middle" font-size="9" fill="#64748b">Lookup</text>
+
+        <!-- Output -->
+        <path d="M605 90 H680" class="wire-base wire-active" stroke="#d97706"/>
+        <circle r="5" fill="#d97706"><animateMotion dur="1.2s" repeatCount="indefinite" path="M605 90 H680"/></circle>
+        <rect x="680" y="45" width="120" height="90" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="740" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">Gmail / MX</text>
+        <text x="740" y="100" text-anchor="middle" font-size="10" fill="#64748b">Port 25 Relay</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Install: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo apt install -y postfix</code>",
+      "Configure <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>/etc/postfix/main.cf</code> & enable submission port 587 in <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>master.cf</code>",
+      "Check live mail queue anytime with <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo postqueue -p</code>"
+    ],
+    commands: `# Check Postfix status and active mail queue
+sudo systemctl status postfix
+sudo postqueue -p
+
+# View live mail logs while testing
+sudo tail -f /var/log/mail.log`
+  },
+
+  dovecot: {
+    name: "Dovecot (IMAP Server & Auth Provider)",
+    badge: "Mailbox Storage Access • Ports 143 / 993",
+    color: "cyan",
+    howItWorks: "Dovecot manages your physical email files on disk (Maildir format). When Roundcube requests your Inbox, Dovecot authenticates you, reads emails from ~/Maildir/new and ~/Maildir/cur, tracks Seen/Unread flags, and also provides SASL login verification for Postfix.",
+    roleInProject: "Apne MyMail project me Dovecot 2 bade kaam karta hai: (1) Roundcube ko saare emails & folders dikhana (IMAP), aur (2) Postfix ko batana ki email bhejne wala user valid hai ya nahi (SASL Auth).",
+    ifDown: "Agar Dovecot band ho jaye, toh aap Roundcube me Login hi nahi kar payenge aur na hi Inbox padh payenge (IMAP connection failed error aayega).",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <!-- Roundcube -->
+        <rect x="20" y="30" width="150" height="52" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+        <text x="95" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="#312e81">Roundcube (IMAP)</text>
+        <text x="95" y="69" text-anchor="middle" font-size="9" fill="#64748b">Fetch Inbox / Flags</text>
+
+        <!-- Postfix -->
+        <rect x="20" y="98" width="150" height="52" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="95" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">Postfix (SASL / LMTP)</text>
+        <text x="95" y="137" text-anchor="middle" font-size="9" fill="#64748b">Verify User / Deliver</text>
+
+        <path d="M170 56 H280" class="wire-base wire-active" stroke="#0891b2"/>
+        <circle r="4" fill="#0891b2"><animateMotion dur="1.3s" repeatCount="indefinite" path="M170 56 H280"/></circle>
+        <path d="M170 124 H280" class="wire-base wire-active" stroke="#7c3aed"/>
+        <circle r="4" fill="#7c3aed"><animateMotion dur="1.5s" repeatCount="indefinite" path="M170 124 H280"/></circle>
+
+        <!-- Dovecot -->
+        <rect x="280" y="25" width="210" height="130" rx="14" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
+        <text x="385" y="54" text-anchor="middle" font-size="15" font-weight="bold" fill="#0e7490">Dovecot Daemon</text>
+        <rect x="298" y="68" width="174" height="32" rx="6" fill="#ffffff" stroke="#a5f3fc"/>
+        <text x="385" y="88" text-anchor="middle" font-size="10" font-weight="bold" fill="#0e7490">Auth & Indexing Engine</text>
+        <rect x="298" y="108" width="174" height="32" rx="6" fill="#ffffff" stroke="#a5f3fc"/>
+        <text x="385" y="128" text-anchor="middle" font-size="10" font-weight="bold" fill="#0e7490">Maildir File Reader</text>
+
+        <path d="M490 90 H600" class="wire-base wire-active" stroke="#16a34a"/>
+        <circle r="5" fill="#16a34a"><animateMotion dur="1.4s" repeatCount="indefinite" path="M490 90 H600"/></circle>
+
+        <!-- Maildir Disk -->
+        <rect x="600" y="30" width="200" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="700" y="58" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">Maildir Storage</text>
+        <text x="700" y="82" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">~/Maildir/new/ (Unread)</text>
+        <text x="700" y="102" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">~/Maildir/cur/ (Read)</text>
+        <text x="700" y="122" text-anchor="middle" font-size="10" font-family="monospace" fill="#64748b">~/Maildir/tmp/ (Temp)</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Install: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo apt install -y dovecot-core dovecot-imapd</code>",
+      "Set <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>mail_location = maildir:~/Maildir</code> in <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>10-mail.conf</code>",
+      "Enable private auth socket for Postfix in <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>10-master.conf</code>"
+    ],
+    commands: `# Test Dovecot configuration & list users
+sudo doveconf -n
+sudo doveadm user "*"`
+  },
+
+  mariadb: {
+    name: "MariaDB (Webmail Database)",
+    badge: "State, Sessions & Contacts • Port 3306",
+    color: "amber",
+    howItWorks: "While actual email messages live inside Dovecot's Maildir files, Roundcube needs a relational database to store user preferences, active login sessions, identities (signatures), and personal address books/contacts.",
+    roleInProject: "Apne MyMail project me MariaDB Roundcube ki memory ka kaam karta hai. User ki theme settings, signature, contacts list, aur login session tokens yahin save hote hain.",
+    ifDown: "Agar MariaDB band ho jaye, toh Roundcube webmail 'Database Error: Connection failed' dikhayega aur users login nahi kar payenge.",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <rect x="40" y="45" width="180" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="130" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#312e81">Roundcube PHP</text>
+        <text x="130" y="100" text-anchor="middle" font-size="10" fill="#64748b">PDO MySQL Query</text>
+
+        <path d="M220 90 H350" class="wire-base wire-active" stroke="#d97706"/>
+        <circle r="5" fill="#d97706"><animateMotion dur="1.3s" repeatCount="indefinite" path="M220 90 H350"/></circle>
+        <text x="285" y="78" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">SQL Read/Write</text>
+
+        <rect x="350" y="25" width="430" height="130" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+        <text x="565" y="52" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400e">MariaDB (Database: roundcube)</text>
+
+        <rect x="370" y="68" width="120" height="70" rx="8" fill="#ffffff" stroke="#fde68a"/>
+        <text x="430" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">users & session</text>
+        <text x="430" y="112" text-anchor="middle" font-size="9" fill="#64748b">Login Tokens</text>
+
+        <rect x="505" y="68" width="120" height="70" rx="8" fill="#ffffff" stroke="#fde68a"/>
+        <text x="565" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">contacts</text>
+        <text x="565" y="112" text-anchor="middle" font-size="9" fill="#64748b">Address Book</text>
+
+        <rect x="640" y="68" width="120" height="70" rx="8" fill="#ffffff" stroke="#fde68a"/>
+        <text x="700" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">identities</text>
+        <text x="700" y="112" text-anchor="middle" font-size="9" fill="#64748b">Email Signatures</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Install: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo apt install -y mariadb-server</code>",
+      "Create database & user via <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo mysql</code>",
+      "Import Roundcube schema: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>mysql roundcube < /var/www/roundcube/SQL/mysql.initial.sql</code>"
+    ],
+    commands: `CREATE DATABASE roundcube CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'rcuser'@'localhost' IDENTIFIED BY 'StrongPassword123!';
+GRANT ALL PRIVILEGES ON roundcube.* TO 'rcuser'@'localhost';
+FLUSH PRIVILEGES;`
+  },
+
+  opendkim: {
+    name: "OpenDKIM & DNS (SPF / DKIM / DMARC)",
+    badge: "Anti-Spam & Cryptographic Trust",
+    color: "rose",
+    howItWorks: "OpenDKIM hooks into Postfix as a milter (mail filter). Before an email leaves your server, OpenDKIM signs the email headers and body using a secret Private Key. When Gmail receives it, Gmail fetches your Public Key from your DNS TXT record to prove the email is genuine and wasn't forged.",
+    roleInProject: "Apne MyMail project me OpenDKIM ensure karta hai ki hamare bheje hue emails Spam folder me na jayein aur seedha recipient ke Inbox me deliver hon.",
+    ifDown: "Agar OpenDKIM band ho ya DNS records galat hon, toh emails bhej toh diye jayenge lekin Gmail/Outlook unhe Spam me daal denge ya bounce kar denge.",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <rect x="20" y="45" width="140" height="90" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="90" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#6b21a8">Postfix</text>
+        <text x="90" y="100" text-anchor="middle" font-size="10" fill="#64748b">Raw Outgoing Mail</text>
+
+        <path d="M160 90 H260" class="wire-base wire-active" stroke="#e11d48"/>
+        <circle r="5" fill="#e11d48"><animateMotion dur="1.3s" repeatCount="indefinite" path="M160 90 H260"/></circle>
+
+        <rect x="260" y="30" width="220" height="120" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5"/>
+        <text x="370" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#9f1239">OpenDKIM Signer</text>
+        <rect x="280" y="72" width="180" height="30" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+        <text x="370" y="91" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">Signs with Private Key</text>
+        <text x="370" y="125" text-anchor="middle" font-size="9" font-family="monospace" fill="#9f1239">+ DKIM-Signature Header</text>
+
+        <path d="M480 90 H590" class="wire-base wire-active" stroke="#16a34a"/>
+        <circle r="5" fill="#16a34a"><animateMotion dur="1.3s" repeatCount="indefinite" path="M480 90 H590"/></circle>
+
+        <rect x="590" y="30" width="210" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="695" y="60" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">Gmail / Outlook</text>
+        <text x="695" y="84" text-anchor="middle" font-size="10" fill="#15803d">Verifies via DNS Public Key</text>
+        <rect x="615" y="98" width="160" height="32" rx="6" fill="#dcfce7"/>
+        <text x="695" y="118" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">✓ Landed in INBOX!</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Install: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo apt install -y opendkim opendkim-tools</code>",
+      "Generate 2048-bit keypair with <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>opendkim-genkey -b 2048 -d yourdomain.com -s default</code>",
+      "Add the generated TXT record (<code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>default._domainkey</code>) to your Domain DNS"
+    ],
+    commands: `# Connect Postfix to OpenDKIM in /etc/postfix/main.cf
+milter_default_action = accept
+smtpd_milters = local:opendkim/opendkim.sock
+non_smtpd_milters = $smtpd_milters
+
+# Test your DNS DKIM key
+sudo opendkim-testkey -d yourdomain.com -s default -vvv`
+  },
+
+  certbot: {
+    name: "Certbot (Let's Encrypt SSL Automation)",
+    badge: "Free HTTPS & Mail TLS • Auto-Renew",
+    color: "blue",
+    howItWorks: "Certbot talks to Let's Encrypt servers using the ACME protocol. It proves you own the domain by placing a temporary token on Port 80, downloads free signed SSL certificates into /etc/letsencrypt/live/, and automatically configures Nginx and reloads it every 60 days.",
+    roleInProject: "Apne MyMail project me Certbot 100% free HTTPS security deta hai. Same SSL certificate Nginx (Webmail HTTPS), Postfix (SMTP TLS), aur Dovecot (IMAPS) teeno me use hota hai!",
+    ifDown: "Agar SSL certificate expire ho jaye, toh browser 'Your connection is not private' warning dikhayega aur mail clients connect karne se mana kar denge.",
+    svg: `
+      <svg viewBox="0 0 820 180" class="w-full max-h-48 select-none">
+        <rect x="20" y="45" width="160" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="100" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Certbot CLI</text>
+        <text x="100" y="100" text-anchor="middle" font-size="10" fill="#64748b">ACME Challenge</text>
+
+        <path d="M180 90 H300" class="wire-base wire-active" stroke="#2563eb"/>
+        <circle r="5" fill="#2563eb"><animateMotion dur="1.3s" repeatCount="indefinite" path="M180 90 H300"/></circle>
+        <text x="240" y="78" text-anchor="middle" font-size="10" font-weight="bold" fill="#1d4ed8">Port 80 Verify</text>
+
+        <rect x="300" y="30" width="190" height="120" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="395" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#166534">Let's Encrypt CA</text>
+        <text x="395" y="80" text-anchor="middle" font-size="10" fill="#15803d">Issues Free 90-Day</text>
+        <text x="395" y="96" text-anchor="middle" font-size="10" fill="#15803d">SSL Certificate</text>
+        <text x="395" y="122" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">fullchain.pem + privkey.pem</text>
+
+        <path d="M490 90 H600" class="wire-base wire-active" stroke="#16a34a"/>
+        <circle r="5" fill="#16a34a"><animateMotion dur="1.3s" repeatCount="indefinite" path="M490 90 H600"/></circle>
+
+        <rect x="600" y="30" width="200" height="120" rx="12" fill="#f8fafc" stroke="#3b82f6" stroke-width="2"/>
+        <text x="700" y="58" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">Secures All 3 Services:</text>
+        <text x="700" y="84" text-anchor="middle" font-size="10" font-weight="bold" fill="#059669">✓ Nginx (HTTPS 443)</text>
+        <text x="700" y="104" text-anchor="middle" font-size="10" font-weight="bold" fill="#7c3aed">✓ Postfix (STARTTLS 587)</text>
+        <text x="700" y="124" text-anchor="middle" font-size="10" font-weight="bold" fill="#0891b2">✓ Dovecot (IMAPS 993)</text>
+      </svg>
+    `,
+    setupSteps: [
+      "Install: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo apt install -y certbot python3-certbot-nginx</code>",
+      "Issue cert: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo certbot --nginx -d mail.yourdomain.com</code>",
+      "Verify auto-renewal timer: <code class='mono bg-slate-100 px-1.5 py-0.5 rounded'>sudo certbot renew --dry-run</code>"
+    ],
+    commands: `# Issue certificate and auto-configure Nginx HTTPS
+sudo certbot --nginx -d mail.yourdomain.com
+
+# Certificate location for Postfix & Dovecot:
+# /etc/letsencrypt/live/mail.yourdomain.com/fullchain.pem
+# /etc/letsencrypt/live/mail.yourdomain.com/privkey.pem`
+  }
+};
+
+function showTool(key) {
+  document.querySelectorAll(".tool-nav-btn").forEach(btn => {
+    const isSelected = btn.id === `tool-btn-${key}`;
+    btn.className = isSelected
+      ? "tool-nav-btn rounded-xl border-2 border-emerald-600 bg-emerald-50 p-3 text-left transition shadow-sm"
+      : "tool-nav-btn rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 transition";
+  });
+
+  const t = toolsData[key];
+  if (!t) return;
+
+  $("tool-detail-box").innerHTML = `
+    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-5">
+      <!-- Title & Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-800">${t.badge}</span>
+          <h3 class="mt-2 text-xl sm:text-2xl font-black text-slate-900">${t.name}</h3>
+        </div>
+      </div>
+
+      <!-- Animated SVG Workflow -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Live Internal Workflow Animation</span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600">
+            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span> Animated SVG
+          </span>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-inner overflow-x-auto">
+          ${t.svg}
+        </div>
+      </div>
+
+      <!-- 3 Explanation Cards -->
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">⚙️ Kaise Work Karta Hai?</h4>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600">${t.howItWorks}</p>
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">🧩 Apne MyMail Project Me Role</h4>
+          <p class="mt-2 text-xs leading-relaxed text-slate-700 font-medium">${t.roleInProject}</p>
+        </div>
+
+        <div class="rounded-xl border border-rose-100 bg-rose-50/40 p-4 shadow-sm">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-700">⚠️ Agar Ye Band Ho Jaye?</h4>
+          <p class="mt-2 text-xs leading-relaxed text-slate-700">${t.ifDown}</p>
+        </div>
+      </div>
+
+      <!-- Setup Guide & Commands -->
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">🛠️ Step-by-Step Setup Guide</h4>
+          <ul class="mt-3 space-y-2.5 text-xs text-slate-700">
+            ${t.setupSteps.map((st, idx) => `<li class="flex gap-2"><span class="font-extrabold text-emerald-600">0${idx + 1}.</span><span>${st}</span></li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono text-slate-400">Config / Verification Commands</span>
+            <span class="text-[10px] font-mono text-emerald-400">bash / config</span>
+          </div>
+          <pre class="mono mt-2 overflow-x-auto text-xs text-cyan-300 leading-relaxed">${t.commands}</pre>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 // Initialize on Load
 window.addEventListener("DOMContentLoaded", () => {
   selectNode("browser");
   showStep(1);
+  showTool("nginx");
 });
 </script>
 </body>
